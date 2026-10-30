@@ -41,6 +41,12 @@ function enroute_handle_booking_submission() {
     if ( ! $offer_id || ! $first_name || ! $last_name || ! $email || ! $date_1 ) {
         wp_send_json_error( [ 'message' => __( 'Bitte füllen Sie alle Pflichtfelder aus.', 'enroute_offers' ) ] );
     }
+    if ( $street === '' || $zip === '' || $place === '' ) {
+        wp_send_json_error( [ 'message' => __( 'Bitte geben Sie die Adresse ein (Strasse, PLZ und Ort).', 'enroute_offers' ) ] );
+    }
+    if ( ! $persons ) {
+        wp_send_json_error( [ 'message' => __( 'Bitte geben Sie die Anzahl Personen an.', 'enroute_offers' ) ] );
+    }
     if ( ! is_email( $email ) ) {
         wp_send_json_error( [ 'message' => __( 'Bitte geben Sie eine gültige E-Mail-Adresse ein.', 'enroute_offers' ) ] );
     }
@@ -105,6 +111,29 @@ function enroute_handle_booking_submission() {
         update_post_meta( $booking_id, $key, $value );
     }
 
+    // ── User Pass (only for logged-in users) ─────────────────────────────────────
+    // Valid pass with credit → checkbox "User Pass verwenden" (use_userpass);
+    // otherwise a new pass can be chosen (booking_pass_type_id), which is
+    // requested separately right after the booking.
+    $user_id = get_current_user_id();
+    if ( $user_id && function_exists( 'enroute_get_user_pass' ) ) {
+        $user_pass = enroute_get_user_pass( $user_id );
+        $pass_ok   = $user_pass && $user_pass['is_valid'] && $user_pass['has_credit'];
+        $requested = absint( $_POST['booking_pass_type_id'] ?? 0 );
+        if ( $user_pass ) {
+            update_post_meta( $booking_id, '_booking_userpass_id',    (int) $user_pass['id'] );
+            update_post_meta( $booking_id, '_booking_userpass_label', enroute_userpass_label( $user_pass ) );
+        }
+        if ( $pass_ok ) {
+            update_post_meta( $booking_id, '_booking_use_userpass', in_array( strtolower( (string) ( $_POST['use_userpass'] ?? '' ) ), [ '1', 'true', 'on', 'yes' ], true ) ? '1' : '0' );
+        } elseif ( $requested && get_post_type( $requested ) === 'enroute_userpass' ) {
+            update_post_meta( $booking_id, '_booking_use_userpass', '0' );
+            update_post_meta( $booking_id, '_booking_userpass_requested', $requested );
+        } else {
+            update_post_meta( $booking_id, '_booking_use_userpass', '0' );
+        }
+    }
+
     // ── Build placeholder map ────────────────────────────────────────────────────
     $admin_url = admin_url( 'post.php?post=' . $booking_id . '&action=edit' );
     $placeholders = [
@@ -117,9 +146,9 @@ function enroute_handle_booking_submission() {
         '{strasse}'     => $street,
         '{plz}'         => $zip,
         '{ort}'         => $place,
-        '{datum1}'      => $date_1,
+        '{datum1}'      => enroute_format_date( $date_1 ),
         '{uhrzeit1}'    => $time_1,
-        '{datum2}'      => $date_2,
+        '{datum2}'      => enroute_format_date( $date_2 ),
         '{uhrzeit2}'    => $time_2,
         '{personen}'          => enroute_booking_persons_summary( $persons, $persons_under16, $persons_over16, $persons_companions ),
         '{personen_unter16}'  => (string) $persons_under16,
@@ -134,6 +163,9 @@ function enroute_handle_booking_submission() {
     // ── Detect language: visitor's language, then offer language, fall back to DE ─
     $lang_code = sanitize_key( $_POST['lang'] ?? '' ) ?: ( get_post_meta( $offer_id, '_offer_language', true ) ?: 'de' );
     if ( ! in_array( $lang_code, [ 'de', 'fr', 'it' ] ) ) $lang_code = 'de';
+
+    // {userpass}: "Ja – EduPass Midi (gültig bis …)" / "Nein" / "Neuer User Pass angefragt: …" (in the e-mail language)
+    $placeholders['{userpass}'] = enroute_booking_userpass_info( (int) $booking_id, $lang_code )['summary'];
 
     // ── Customer confirmation ────────────────────────────────────────────────────
     if ( is_email( $email ) ) {
@@ -158,7 +190,7 @@ function enroute_handle_booking_submission() {
         $cont_subject = get_option( "enroute_booking_contact_subject_$lang_code", "Neue Buchungsanfrage: {angebot}" );
         $cont_body    = get_option( "enroute_booking_contact_body_$lang_code", '' );
         if ( ! $cont_body ) {
-            $cont_body = "Angebot: {angebot}\nName: {vorname} {nachname}\nE-Mail: {email}\nWunschdatum: {datum1} {uhrzeit1}";
+            $cont_body = enroute_booking_staff_mail_defaults()[ "enroute_booking_contact_body_$lang_code" ] ?? "Angebot: {angebot}\nName: {vorname} {nachname}\nE-Mail: {email}\nWunschdatum: {datum1} {uhrzeit1}\nUser Pass: {userpass}";
         }
         $cont_subject = strtr( $cont_subject, $placeholders );
         $cont_body    = strtr( $cont_body,    $placeholders );
@@ -171,7 +203,7 @@ function enroute_handle_booking_submission() {
     $adm_subject = get_option( "enroute_booking_admin_subject_$lang_code", "Neue Buchungsanfrage: {angebot}" );
     $adm_body    = get_option( "enroute_booking_admin_body_$lang_code", '' );
     if ( ! $adm_body ) {
-        $adm_body = "Angebot: {angebot}\nName: {vorname} {nachname}\nE-Mail: {email}\n\n{admin_url}";
+        $adm_body = enroute_booking_staff_mail_defaults()[ "enroute_booking_admin_body_$lang_code" ] ?? "Angebot: {angebot}\nName: {vorname} {nachname}\nE-Mail: {email}\nUser Pass: {userpass}\n\n{admin_url}";
     }
     $adm_subject = strtr( $adm_subject, $placeholders );
     $adm_body    = strtr( $adm_body,    $placeholders );

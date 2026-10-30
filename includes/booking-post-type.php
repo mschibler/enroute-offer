@@ -74,10 +74,34 @@ function enroute_booking_details_meta_box( $post ) {
     foreach ( $fields as $key => $label ) {
         $value = get_post_meta( $post->ID, $key, true );
         if ( $value === '' || $value === false ) continue;
+        if ( in_array( $key, [ '_booking_date_1', '_booking_date_2' ], true ) ) $value = enroute_format_date( $value );
         echo '<tr>';
         echo '<th style="width:160px;padding:6px 10px;font-weight:600;">' . esc_html( $label ) . '</th>';
         echo '<td style="padding:6px 10px;">' . nl2br( esc_html( $value ) ) . '</td>';
         echo '</tr>';
+    }
+    // User Pass: choice + the user's pass (logged-in bookings only)
+    $up = enroute_booking_userpass_info( (int) $post->ID );
+    if ( $up['use'] !== '' || $up['pass'] !== '' || $up['requested'] !== '' ) {
+        $use_text = $up['legacy'] ? __( 'unbekannt (Buchung vor dem Update, die Wahl wurde damals nicht gespeichert)', 'enroute_offers' )
+                  : ( $up['use'] === '1' ? __( 'Ja', 'enroute_offers' ) : __( 'Nein', 'enroute_offers' ) );
+        echo '<tr><th style="width:160px;padding:6px 10px;font-weight:600;">' . esc_html__( 'User Pass verwenden', 'enroute_offers' ) . '</th>';
+        echo '<td style="padding:6px 10px;">' . esc_html( $use_text ) . '</td></tr>';
+
+        echo '<tr><th style="width:160px;padding:6px 10px;font-weight:600;">' . esc_html__( 'User Pass des Benutzers', 'enroute_offers' ) . '</th><td style="padding:6px 10px;">';
+        if ( $up['pass'] !== '' ) {
+            $pass_edit = $up['pass_id'] ? get_edit_post_link( $up['pass_id'] ) : '';
+            echo $pass_edit ? '<a href="' . esc_url( $pass_edit ) . '">' . esc_html( $up['pass'] ) . '</a>' : esc_html( $up['pass'] );
+            echo '<br><small style="color:#666;">' . ( $up['legacy'] ? esc_html__( 'aktueller Stand', 'enroute_offers' ) : esc_html__( 'Stand bei der Buchung', 'enroute_offers' ) ) . '</small>';
+        } else {
+            echo '–';
+        }
+        echo '</td></tr>';
+
+        if ( $up['requested'] !== '' ) {
+            echo '<tr><th style="width:160px;padding:6px 10px;font-weight:600;">' . esc_html__( 'Neuer User Pass angefragt', 'enroute_offers' ) . '</th>';
+            echo '<td style="padding:6px 10px;">' . esc_html( $up['requested'] ) . '</td></tr>';
+        }
     }
     echo '</table>';
 
@@ -104,6 +128,7 @@ add_filter( 'manage_enroute_booking_posts_columns', function( $cols ) {
         'booking_contact'      => __( 'Kontakt',           'enroute_offers' ),
         'booking_date1'        => __( 'Wunschdatum',       'enroute_offers' ),
         'booking_persons'      => __( 'Personen',          'enroute_offers' ),
+        'booking_userpass'     => __( 'User Pass',         'enroute_offers' ),
         'date'                 => __( 'Eingereicht',       'enroute_offers' ),
     ];
 });
@@ -121,7 +146,7 @@ add_action( 'manage_enroute_booking_posts_custom_column', function( $col, $post_
             if ( $email ) echo '<br><a href="mailto:' . esc_attr( $email ) . '">' . esc_html( $email ) . '</a>';
             break;
         case 'booking_date1':
-            $d = get_post_meta( $post_id, '_booking_date_1', true );
+            $d = enroute_format_date( get_post_meta( $post_id, '_booking_date_1', true ) );
             $t = get_post_meta( $post_id, '_booking_time_1', true );
             echo esc_html( trim( "$d $t" ) );
             break;
@@ -137,6 +162,23 @@ add_action( 'manage_enroute_booking_posts_custom_column', function( $col, $post_
                         __( '>16', 'enroute_offers' ), $o === '' ? '–' : $o,
                         __( 'Begl.', 'enroute_offers' ), $b === '' ? '–' : $b ) )
                     . '</small>';
+            }
+            break;
+        case 'booking_userpass':
+            // Pass of the user if he chose to use it; else a newly requested pass; else –
+            $up = enroute_booking_userpass_info( (int) $post_id );
+            if ( $up['legacy'] ) {
+                // Old booking: choice unknown, user's current pass
+                $pass_edit = $up['pass_id'] ? get_edit_post_link( $up['pass_id'] ) : '';
+                echo $pass_edit ? '<a href="' . esc_url( $pass_edit ) . '">' . esc_html( $up['pass'] ) . '</a>' : esc_html( $up['pass'] );
+                echo '<br><small style="color:#666;">' . esc_html__( 'aktueller Stand, Wahl unbekannt', 'enroute_offers' ) . '</small>';
+            } elseif ( $up['use'] === '1' ) {
+                $pass_edit = $up['pass_id'] ? get_edit_post_link( $up['pass_id'] ) : '';
+                echo $pass_edit ? '<a href="' . esc_url( $pass_edit ) . '">' . esc_html( $up['pass'] ) . '</a>' : esc_html( $up['pass'] ?: __( 'Ja', 'enroute_offers' ) );
+            } elseif ( $up['requested'] !== '' ) {
+                echo '<small style="color:#666;">' . esc_html__( 'Neu angefragt:', 'enroute_offers' ) . '</small><br>' . esc_html( $up['requested'] );
+            } else {
+                echo '<span style="color:#999;">–</span>';
             }
             break;
     }

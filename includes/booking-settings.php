@@ -196,25 +196,21 @@ function enroute_offers_settings_page() {
         'enroute_booking_customer_subject_it'   => __( 'Conferma della tua richiesta di prenotazione', 'enroute_offers' ),
         'enroute_booking_customer_body_it'      => "Buongiorno {vorname} {nachname},\n\nGrazie per la sua richiesta di prenotazione per l'offerta \"{angebot}\".\nLa contatteremo a breve.\n\nCordiali saluti\nIl team Enroute",
         'enroute_booking_contact_subject_de'    => 'Neue Buchungsanfrage: {angebot}',
-        'enroute_booking_contact_body_de'       => "Guten Tag,\n\nSie haben eine neue Buchungsanfrage erhalten.\n\nAngebot: {angebot}\nName: {vorname} {nachname}\nE-Mail: {email}\nTelefon: {telefon}\nInstitution: {institution}\nWunschdatum: {datum1} {uhrzeit1}\nErsatzdatum: {datum2} {uhrzeit2}\nAnzahl Personen: {personen}\nBemerkungen: {bemerkungen}",
         'enroute_booking_contact_subject_fr'    => 'Nouvelle demande de réservation: {angebot}',
-        'enroute_booking_contact_body_fr'       => "Bonjour,\n\nVous avez reçu une nouvelle demande de réservation.\n\nOffre: {angebot}\nNom: {vorname} {nachname}\nE-mail: {email}\nTéléphone: {telefon}\nInstitution: {institution}\nDate souhaitée: {datum1} {uhrzeit1}\nDate de remplacement: {datum2} {uhrzeit2}\nNombre de personnes: {personen}\nRemarques: {bemerkungen}",
         'enroute_booking_contact_subject_it'    => 'Nuova richiesta di prenotazione: {angebot}',
-        'enroute_booking_contact_body_it'       => "Buongiorno,\n\nHa ricevuto una nuova richiesta di prenotazione.\n\nOfferta: {angebot}\nNome: {vorname} {nachname}\nE-mail: {email}\nTelefono: {telefon}\nIstituzione: {institution}\nData desiderata: {datum1} {uhrzeit1}\nData alternativa: {datum2} {uhrzeit2}\nNumero di persone: {personen}\nOsservazioni: {bemerkungen}",
         'enroute_booking_admin_subject_de'      => 'Neue Buchungsanfrage: {angebot}',
-        'enroute_booking_admin_body_de'         => "Neue Buchungsanfrage eingegangen.\n\nAngebot: {angebot}\nName: {vorname} {nachname}\nE-Mail: {email}\nTelefon: {telefon}\nInstitution: {institution}\nAdresse: {strasse}, {plz} {ort}\nWunschdatum: {datum1} {uhrzeit1}\nErsatzdatum: {datum2} {uhrzeit2}\nAnzahl Personen: {personen}\nBemerkungen: {bemerkungen}\n\nIm Backend ansehen: {admin_url}",
         'enroute_booking_admin_subject_fr'      => 'Nouvelle demande de réservation: {angebot}',
-        'enroute_booking_admin_body_fr'         => "Nouvelle demande de réservation reçue.\n\nOffre: {angebot}\nNom: {vorname} {nachname}\nE-mail: {email}\nTéléphone: {telefon}\nInstitution: {institution}\nAdresse: {strasse}, {plz} {ort}\nDate souhaitée: {datum1} {uhrzeit1}\nDate de remplacement: {datum2} {uhrzeit2}\nNombre de personnes: {personen}\nRemarques: {bemerkungen}\n\nVoir dans le backend: {admin_url}",
         'enroute_booking_admin_subject_it'      => 'Nuova richiesta di prenotazione: {angebot}',
-        'enroute_booking_admin_body_it'         => "Nuova richiesta di prenotazione ricevuta.\n\nOfferta: {angebot}\nNome: {vorname} {nachname}\nE-mail: {email}\nTelefono: {telefon}\nIstituzione: {institution}\nIndirizzo: {strasse}, {plz} {ort}\nData desiderata: {datum1} {uhrzeit1}\nData alternativa: {datum2} {uhrzeit2}\nNumero di persone: {personen}\nOsservazioni: {bemerkungen}\n\nVedi nel backend: {admin_url}",
     ];
+
+    $defaults += enroute_booking_staff_mail_defaults();
 
     $vals = [];
     foreach ( $defaults as $key => $def ) {
         $vals[ $key ] = get_option( $key, $def );
     }
 
-    $hint = '<small style="color:#666;">' . esc_html__( 'Verfügbare Platzhalter: {angebot}, {vorname}, {nachname}, {email}, {telefon}, {institution}, {strasse}, {plz}, {ort}, {datum1}, {uhrzeit1}, {datum2}, {uhrzeit2}, {personen}, {personen_unter16}, {personen_ueber16}, {begleitpersonen}, {bemerkungen}, {admin_url}', 'enroute_offers' ) . '</small>';
+    $hint = '<small style="color:#666;">' . esc_html__( 'Verfügbare Platzhalter: {angebot}, {vorname}, {nachname}, {email}, {telefon}, {institution}, {strasse}, {plz}, {ort}, {datum1}, {uhrzeit1}, {datum2}, {uhrzeit2}, {personen}, {personen_unter16}, {personen_ueber16}, {begleitpersonen}, {bemerkungen}, {userpass}, {admin_url}', 'enroute_offers' ) . '</small>';
     ?>
     <div class="wrap">
         <h1><?php esc_html_e( 'Angebote – Einstellungen', 'enroute_offers' ); ?></h1>
@@ -363,6 +359,25 @@ function enroute_offers_settings_page() {
 
             <?php elseif ( $active_tab === 'emails' ) : // ═══ EMAILS ═══ ?>
 
+            <?php
+            // Hand-changed texts are not overwritten: say where {userpass} still has to be added
+            $missing_userpass = enroute_booking_mails_missing_userpass();
+            if ( $missing_userpass ) :
+                $mail_names = [];
+                foreach ( $missing_userpass as $key ) {
+                    $lang = strtoupper( substr( $key, -2 ) );
+                    $mail_names[] = ( strpos( $key, '_contact_' ) !== false ? __( 'E-Mail an Angebots-Kontakt', 'enroute_offers' ) : __( 'E-Mail an Admin', 'enroute_offers' ) ) . ' (' . $lang . ')';
+                }
+            ?>
+            <div class="notice notice-warning inline" style="margin:1rem 0;">
+                <p><strong><?php esc_html_e( 'User Pass in den Buchungs-E-Mails ergänzen', 'enroute_offers' ); ?></strong></p>
+                <p><?php esc_html_e( 'Diese Texte wurden angepasst und deshalb nicht automatisch geändert. Bitte die folgende Zeile an passender Stelle einfügen (z. B. nach «Anzahl Personen») und speichern:', 'enroute_offers' ); ?></p>
+                <p><code>User Pass: {userpass}</code></p>
+                <p><?php echo esc_html( implode( ' · ', $mail_names ) ); ?></p>
+                <p class="description"><?php esc_html_e( '{userpass} wird ersetzt durch z. B. «Ja – EduPass Midi (gültig bis 31.12.2026, Guthaben: 500)», «Nein» oder «Neuer User Pass angefragt: …».', 'enroute_offers' ); ?></p>
+            </div>
+            <?php endif; ?>
+
             <h2><?php esc_html_e( 'Admin-E-Mail-Adresse', 'enroute_offers' ); ?></h2>
             <table class="form-table">
                 <tr>
@@ -460,7 +475,7 @@ function enroute_offers_settings_page() {
             <h2><?php esc_html_e( 'Anmeldungen zu Veranstaltungen', 'enroute_offers' ); ?></h2>
             <p class="description">
                 <?php esc_html_e( 'Die Admin-Benachrichtigung geht an die Admin-E-Mail der Sprache der Veranstaltung (leer = E-Mail Angebote-Admin aus dem Tab «Emails»). Die Bestätigung geht an die angemeldete Person, in der Sprache, in der sie sich angemeldet hat.', 'enroute_offers' ); ?><br>
-                <?php esc_html_e( 'Platzhalter: {veranstaltung}, {datum}, {veranstaltungsort}, {anrede}, {vorname}, {nachname}, {institution}, {email}, {telefon}, {strasse}, {plz}, {ort}, {personen}, {personen_unter16}, {personen_ueber16}, {begleitpersonen}, {bemerkungen}, {admin_url}', 'enroute_offers' ); ?>
+                <?php esc_html_e( 'Platzhalter: {veranstaltung}, {datum}, {veranstaltungsort}, {anrede}, {vorname}, {nachname}, {institution}, {email}, {telefon}, {strasse}, {plz}, {ort}, {personen}, {personen_unter16}, {personen_ueber16}, {begleitpersonen}, {bemerkungen}, {userpass}, {admin_url}', 'enroute_offers' ); ?>
             </p>
             <?php foreach ( enroute_settings_languages() as $lang => $lang_label ) : ?>
             <h3><?php echo esc_html( $lang_label ); ?></h3>
@@ -522,4 +537,50 @@ function enroute_offers_settings_page() {
         </form>
     </div>
     <?php
+}
+
+/**
+ * Default bodies of the e-mails to the offer contact and the admin (per language).
+ * $with_userpass = false returns the defaults before the line "User Pass: {userpass}" was added.
+ */
+function enroute_booking_staff_mail_defaults( bool $with_userpass = true ): array {
+    $d = [
+        'enroute_booking_contact_body_de' => "Guten Tag,\n\nSie haben eine neue Buchungsanfrage erhalten.\n\nAngebot: {angebot}\nName: {vorname} {nachname}\nE-Mail: {email}\nTelefon: {telefon}\nInstitution: {institution}\nWunschdatum: {datum1} {uhrzeit1}\nErsatzdatum: {datum2} {uhrzeit2}\nAnzahl Personen: {personen}\nUser Pass: {userpass}\nBemerkungen: {bemerkungen}",
+        'enroute_booking_contact_body_fr' => "Bonjour,\n\nVous avez reçu une nouvelle demande de réservation.\n\nOffre: {angebot}\nNom: {vorname} {nachname}\nE-mail: {email}\nTéléphone: {telefon}\nInstitution: {institution}\nDate souhaitée: {datum1} {uhrzeit1}\nDate de remplacement: {datum2} {uhrzeit2}\nNombre de personnes: {personen}\nUser Pass: {userpass}\nRemarques: {bemerkungen}",
+        'enroute_booking_contact_body_it' => "Buongiorno,\n\nHa ricevuto una nuova richiesta di prenotazione.\n\nOfferta: {angebot}\nNome: {vorname} {nachname}\nE-mail: {email}\nTelefono: {telefon}\nIstituzione: {institution}\nData desiderata: {datum1} {uhrzeit1}\nData alternativa: {datum2} {uhrzeit2}\nNumero di persone: {personen}\nUser Pass: {userpass}\nOsservazioni: {bemerkungen}",
+        'enroute_booking_admin_body_de' => "Neue Buchungsanfrage eingegangen.\n\nAngebot: {angebot}\nName: {vorname} {nachname}\nE-Mail: {email}\nTelefon: {telefon}\nInstitution: {institution}\nAdresse: {strasse}, {plz} {ort}\nWunschdatum: {datum1} {uhrzeit1}\nErsatzdatum: {datum2} {uhrzeit2}\nAnzahl Personen: {personen}\nUser Pass: {userpass}\nBemerkungen: {bemerkungen}\n\nIm Backend ansehen: {admin_url}",
+        'enroute_booking_admin_body_fr' => "Nouvelle demande de réservation reçue.\n\nOffre: {angebot}\nNom: {vorname} {nachname}\nE-mail: {email}\nTéléphone: {telefon}\nInstitution: {institution}\nAdresse: {strasse}, {plz} {ort}\nDate souhaitée: {datum1} {uhrzeit1}\nDate de remplacement: {datum2} {uhrzeit2}\nNombre de personnes: {personen}\nUser Pass: {userpass}\nRemarques: {bemerkungen}\n\nVoir dans le backend: {admin_url}",
+        'enroute_booking_admin_body_it' => "Nuova richiesta di prenotazione ricevuta.\n\nOfferta: {angebot}\nNome: {vorname} {nachname}\nE-mail: {email}\nTelefono: {telefon}\nIstituzione: {institution}\nIndirizzo: {strasse}, {plz} {ort}\nData desiderata: {datum1} {uhrzeit1}\nData alternativa: {datum2} {uhrzeit2}\nNumero di persone: {personen}\nUser Pass: {userpass}\nOsservazioni: {bemerkungen}\n\nVedi nel backend: {admin_url}",
+    ];
+    if ( ! $with_userpass ) {
+        $d = array_map( fn( $t ) => str_replace( "\nUser Pass: {userpass}", '', $t ), $d );
+    }
+    return $d;
+}
+
+/**
+ * One-time update (1.4.0): saved contact/admin e-mail texts that are still the
+ * unchanged old default get the new default with "User Pass: {userpass}".
+ * Texts changed by hand are left alone (see the notice on the Emails tab).
+ */
+add_action( 'admin_init', function() {
+    if ( get_option( 'enroute_mail_userpass_upgrade' ) ) return;
+    $old = enroute_booking_staff_mail_defaults( false );
+    $new = enroute_booking_staff_mail_defaults( true );
+    foreach ( $old as $key => $old_text ) {
+        $saved = get_option( $key, null );
+        if ( ! is_string( $saved ) || $saved === '' ) continue;
+        if ( trim( str_replace( "\r\n", "\n", $saved ) ) === trim( $old_text ) ) update_option( $key, $new[ $key ] );
+    }
+    update_option( 'enroute_mail_userpass_upgrade', '1', false );
+} );
+
+/** Saved contact/admin e-mail texts without {userpass} (changed by hand → to be added manually). */
+function enroute_booking_mails_missing_userpass(): array {
+    $missing = [];
+    foreach ( array_keys( enroute_booking_staff_mail_defaults() ) as $key ) {
+        $saved = get_option( $key, '' );
+        if ( is_string( $saved ) && $saved !== '' && strpos( $saved, '{userpass}' ) === false ) $missing[] = $key;
+    }
+    return $missing;
 }

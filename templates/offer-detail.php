@@ -313,7 +313,7 @@ $button_color_green = '#c9d56b'; // green button
 
                         <?php include ENROUTE_OFFERS_PATH . 'templates/partials/form-auth.php'; ?>
 
-                        <?php include ENROUTE_OFFERS_PATH . 'templates/partials/form-contact.php'; ?>
+                        <?php $enroute_address_required = true; include ENROUTE_OFFERS_PATH . 'templates/partials/form-contact.php'; ?>
 
                         <!-- Wunschdatum -->
                         <h3 style="font-size:0.95rem; font-weight:700; margin:1rem 0 0.75rem; padding-bottom:0.4rem; border-bottom:1px solid rgba(0,0,0,0.2);">
@@ -345,7 +345,7 @@ $button_color_green = '#c9d56b'; // green button
                             </div>
                         </div>
 
-                        <?php include ENROUTE_OFFERS_PATH . 'templates/partials/form-group.php'; ?>
+                        <?php $enroute_persons_required = true; include ENROUTE_OFFERS_PATH . 'templates/partials/form-group.php'; ?>
 
                         <!-- User Pass section -->
                         <div x-ref="passSection"><?php

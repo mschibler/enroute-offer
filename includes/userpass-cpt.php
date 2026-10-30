@@ -199,7 +199,25 @@ function enroute_booked_pass_details_cb( WP_Post $post ): void {
     ?>
     <div class="enroute-meta-wrap">
         <table class="form-table" style="margin:0 0 1rem;">
-            <tr><th><?php esc_html_e( 'Pass Type', 'enroute_offers' ); ?></th><td><?php echo esc_html( $pass_name ); ?></td></tr>
+            <tr>
+                <th><label for="booked_pass_type_id"><?php esc_html_e( 'Pass Type', 'enroute_offers' ); ?></label></th>
+                <td>
+                    <?php
+                    // All user pass types (all languages) to change the pass of this user
+                    $pass_types = get_posts( [ 'post_type' => 'enroute_userpass', 'post_status' => [ 'publish', 'draft', 'private' ], 'numberposts' => -1, 'orderby' => 'title', 'order' => 'ASC', 'lang' => '' ] );
+                    ?>
+                    <select id="booked_pass_type_id" name="booked_pass_type_id">
+                        <?php if ( ! $pass_id ) : ?><option value="">—</option><?php endif; ?>
+                        <?php foreach ( $pass_types as $pt ) :
+                            $pt_lang = get_post_meta( $pt->ID, '_userpass_language', true ); ?>
+                        <option value="<?php echo (int) $pt->ID; ?>" <?php selected( (int) $pass_id, $pt->ID ); ?>>
+                            <?php echo esc_html( html_entity_decode( $pt->post_title, ENT_QUOTES | ENT_HTML5, 'UTF-8' ) . ( $pt_lang ? ' (' . strtoupper( $pt_lang ) . ')' : '' ) . ( $pt->post_status !== 'publish' ? ' – ' . $pt->post_status : '' ) ); ?>
+                        </option>
+                        <?php endforeach; ?>
+                    </select>
+                    <p class="description"><?php esc_html_e( 'Pass des Benutzers ändern (z. B. Upgrade). Gültig bis und Guthaben werden nicht automatisch angepasst – bei Bedarf unten ändern.', 'enroute_offers' ); ?></p>
+                </td>
+            </tr>
             <tr><th><?php esc_html_e( 'User', 'enroute_offers' ); ?></th><td><?php echo esc_html( $user_name ); ?></td></tr>
             <tr><th><?php esc_html_e( 'Booked', 'enroute_offers' ); ?></th><td><?php echo esc_html( $submitted ); ?></td></tr>
             <tr>
@@ -234,6 +252,22 @@ add_action( 'save_post_enroute_booked_pass', function( int $post_id ): void {
     if ( ! wp_verify_nonce( $_POST['enroute_booked_pass_nonce'], 'enroute_booked_pass_save' ) ) return;
     if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) return;
     if ( ! current_user_can( 'edit_post', $post_id ) ) return;
+
+    // Change of the pass type: also in the title ("EduPass Mini — Name (date)")
+    $new_type = absint( $_POST['booked_pass_type_id'] ?? 0 );
+    $old_type = (int) get_post_meta( $post_id, '_booked_pass_type_id', true );
+    if ( $new_type && $new_type !== $old_type && get_post_type( $new_type ) === 'enroute_userpass' ) {
+        update_post_meta( $post_id, '_booked_pass_type_id', $new_type );
+        $title     = get_post_field( 'post_title', $post_id );
+        $old_name  = $old_type ? get_post_field( 'post_title', $old_type ) : '';
+        $new_name  = get_post_field( 'post_title', $new_type );
+        $new_title = ( $old_name && strpos( $title, $old_name ) === 0 ) ? $new_name . substr( $title, strlen( $old_name ) ) : $title;
+        if ( $new_title !== $title ) {
+            global $wpdb; // direct update: no second save run
+            $wpdb->update( $wpdb->posts, [ 'post_title' => $new_title ], [ 'ID' => $post_id ] );
+            clean_post_cache( $post_id );
+        }
+    }
 
     update_post_meta( $post_id, '_booked_pass_valid_till', sanitize_text_field( $_POST['booked_pass_valid_till'] ?? '' ) );
     update_post_meta( $post_id, '_booked_pass_credit',     sanitize_text_field( $_POST['booked_pass_credit']     ?? '' ) );

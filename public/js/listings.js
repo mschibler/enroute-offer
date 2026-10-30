@@ -512,8 +512,16 @@
                     this.errorMsg = t('errorEmailFull','Bitte geben Sie eine E-Mail-Adresse ein.');
                     return;
                 }
+                if ( ! String( this.form.street ).trim() || ! String( this.form.zip ).trim() || ! String( this.form.place ).trim() ) {
+                    this.errorMsg = t('errorAddress','Bitte geben Sie die Adresse ein (Strasse, PLZ und Ort).');
+                    return;
+                }
                 if ( ! this.form.date_1 ) {
                     this.errorMsg = t('errorDate','Bitte wählen Sie ein Wunschdatum.');
+                    return;
+                }
+                if ( ! ( parseInt( this.form.persons_under16, 10 ) > 0 || parseInt( this.form.persons_over16, 10 ) > 0 || parseInt( this.form.persons_companions, 10 ) > 0 ) ) {
+                    this.errorMsg = t('errorPersons','Bitte geben Sie die Anzahl Personen an.');
                     return;
                 }
 

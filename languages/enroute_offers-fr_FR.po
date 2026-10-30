@@ -1120,3 +1120,30 @@ msgstr ""
 msgctxt "Veranstaltung"
 msgid "Anmelden"
 msgstr "S'inscrire"
+
+msgid "nicht mehr gültig"
+msgstr "plus valable"
+
+msgid "Ja"
+msgstr "Oui"
+
+msgid "Nein"
+msgstr "Non"
+
+msgid "Neuer User Pass angefragt:"
+msgstr "Nouveau User Pass demandé :"
+
+msgid "vorhandener User Pass:"
+msgstr "User Pass existant :"
+
+msgid "unbekannt"
+msgstr "inconnu"
+
+msgid "Bitte geben Sie die Adresse ein (Strasse, PLZ und Ort)."
+msgstr "Veuillez indiquer l'adresse (rue, NPA et localité)."
+
+msgid "Bitte geben Sie die Anzahl Personen an."
+msgstr "Veuillez indiquer le nombre de personnes."
+
+msgid "Bitte mindestens eine Anzahl angeben."
+msgstr "Veuillez indiquer au moins un nombre."

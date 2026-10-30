@@ -183,3 +183,124 @@ function enroute_booking_persons_summary( $total, $under16 = '', $over16 = '', $
     return $parts ? $total . ' (' . implode( ', ', $parts ) . ')' : (string) $total;
 }
 
+
+
+// ── User Pass information of a booking ───────────────────────────────────────
+
+/** "EduPass Midi (gültig bis 31.12.2026, Guthaben: 500)" for a user pass (array from enroute_get_user_passes()). */
+function enroute_userpass_label( array $pass, string $lang = '' ): string {
+    $tr    = fn( string $text ) => ( $lang && function_exists( 'enroute_t' ) ) ? enroute_t( $text, $lang ) : __( $text, 'enroute_offers' );
+    $name  = $pass['pass_type'] ?: $pass['name'];
+    $extra = [];
+    if ( ! empty( $pass['valid_till_f'] ) ) $extra[] = $tr( 'gültig bis' ) . ' ' . $pass['valid_till_f'];
+    if ( ! empty( $pass['uses_credits'] ) && (string) $pass['credit'] !== '' ) $extra[] = $tr( 'Guthaben:' ) . ' ' . $pass['credit'];
+    if ( empty( $pass['is_valid'] ) ) $extra[] = $tr( 'nicht mehr gültig' );
+    elseif ( empty( $pass['has_credit'] ) ) $extra[] = $tr( 'kein Guthaben mehr' );
+    return $name . ( $extra ? ' (' . implode( ', ', $extra ) . ')' : '' );
+}
+
+/**
+ * User Pass details of a booking:
+ * - use:       '1' = wants to use the user pass, '0' = does not, '' = no choice (not logged in / no valid pass)
+ * - pass:      label of the user's user pass at booking time ('' if none)
+ * - pass_id:   ID of that booked pass
+ * - requested: title of a new user pass requested together with the booking ('' if none)
+ * - summary:   one line for e-mails / lists, in $lang
+ * - legacy:    true for a booking from before the choice was saved: pass = the user's current pass
+ */
+function enroute_booking_userpass_info( int $booking_id, string $lang = '' ): array {
+    $tr        = fn( string $text ) => ( $lang && function_exists( 'enroute_t' ) ) ? enroute_t( $text, $lang ) : __( $text, 'enroute_offers' );
+    $use       = (string) get_post_meta( $booking_id, '_booking_use_userpass', true );
+    $pass      = (string) get_post_meta( $booking_id, '_booking_userpass_label', true );
+    $pass_id   = (int) get_post_meta( $booking_id, '_booking_userpass_id', true );
+    $req_id    = (int) get_post_meta( $booking_id, '_booking_userpass_requested', true );
+    $requested = $req_id ? html_entity_decode( get_the_title( $req_id ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) : '';
+
+    // E-mails in another language: label of the pass in that language (current state = state at booking time)
+    if ( $lang && $pass_id && function_exists( 'enroute_get_user_passes' ) ) {
+        foreach ( enroute_get_user_passes( (int) get_post_meta( $booking_id, '_booking_user_id', true ) ) as $up ) {
+            if ( (int) $up['id'] === $pass_id ) { $pass = enroute_userpass_label( $up, $lang ); break; }
+        }
+    }
+
+    // Bookings from before the choice was saved (< 1.4.0): show the user's current pass
+    $legacy = false;
+    if ( ! metadata_exists( 'post', $booking_id, '_booking_use_userpass' ) && function_exists( 'enroute_get_user_pass' ) ) {
+        $uid = (int) get_post_meta( $booking_id, '_booking_user_id', true );
+        $cur = $uid ? enroute_get_user_pass( $uid ) : null;
+        if ( $cur ) {
+            $legacy  = true;
+            $pass    = enroute_userpass_label( $cur, $lang );
+            $pass_id = (int) $cur['id'];
+        }
+    }
+
+    if ( $legacy )           $summary = $tr( 'unbekannt' ) . ' – ' . $tr( 'vorhandener User Pass:' ) . ' ' . $pass;
+    elseif ( $use === '1' )  $summary = $tr( 'Ja' ) . ( $pass ? ' – ' . $pass : '' );
+    elseif ( $requested )    $summary = $tr( 'Neuer User Pass angefragt:' ) . ' ' . $requested;
+    elseif ( $pass )         $summary = $tr( 'Nein' ) . ' – ' . $tr( 'vorhandener User Pass:' ) . ' ' . $pass;
+    else                     $summary = $tr( 'Nein' );
+
+    return [ 'use' => $use, 'pass' => $pass, 'pass_id' => $pass_id, 'requested' => $requested, 'summary' => $summary, 'legacy' => $legacy ];
+}
+
+/**
+ * Registers the texts above with Polylang / translation tools (enroute_t() looks
+ * them up by their German text). Never called.
+ */
+function enroute_userpass_strings_for_translation(): void {
+    __( 'gültig bis', 'enroute_offers' );
+    __( 'Guthaben:', 'enroute_offers' );
+    __( 'nicht mehr gültig', 'enroute_offers' );
+    __( 'kein Guthaben mehr', 'enroute_offers' );
+    __( 'Ja', 'enroute_offers' );
+    __( 'Nein', 'enroute_offers' );
+    __( 'Neuer User Pass angefragt:', 'enroute_offers' );
+    __( 'vorhandener User Pass:', 'enroute_offers' );
+    __( 'unbekannt', 'enroute_offers' );
+}
+
+
+/** "2026-11-05" (date field) → "05.11.2026"; other values unchanged. */
+function enroute_format_date( $value ): string {
+    $value = trim( (string) $value );
+    if ( preg_match( '/^(\d{4})-(\d{2})-(\d{2})$/', $value, $m ) ) return "{$m[3]}.{$m[2]}.{$m[1]}";
+    return $value;
+}
+
+// ── Offer list (admin): column + filter "Active" (like guides; never set = active) ──
+add_filter( 'manage_offer_posts_columns', function( array $cols ): array {
+    $cols['offer_active'] = __( 'Active', 'enroute_offers' );
+    return $cols;
+} );
+
+add_action( 'manage_offer_posts_custom_column', function( string $col, int $post_id ): void {
+    if ( $col !== 'offer_active' ) return;
+    if ( enroute_offer_is_active( $post_id ) ) {
+        echo '<span style="color:#166534; font-weight:600;">✓ ' . esc_html__( 'Active', 'enroute_offers' ) . '</span>';
+    } else {
+        echo '<span style="color:#991b1b;">✗ ' . esc_html__( 'Inactive', 'enroute_offers' ) . '</span>';
+    }
+}, 10, 2 );
+
+add_action( 'restrict_manage_posts', function( string $post_type ): void {
+    if ( $post_type !== 'offer' ) return;
+    $selected = $_GET['filter_offer_active'] ?? '';
+    ?>
+    <select name="filter_offer_active">
+        <option value=""><?php esc_html_e( 'All (active &amp; inactive)', 'enroute_offers' ); ?></option>
+        <option value="1" <?php selected( $selected, '1' ); ?>><?php esc_html_e( 'Active', 'enroute_offers' ); ?></option>
+        <option value="0" <?php selected( $selected, '0' ); ?>><?php esc_html_e( 'Inactive', 'enroute_offers' ); ?></option>
+    </select>
+    <?php
+} );
+
+add_action( 'pre_get_posts', function( WP_Query $query ): void {
+    if ( ! is_admin() || ! $query->is_main_query() || $query->get( 'post_type' ) !== 'offer' ) return;
+    if ( ! isset( $_GET['filter_offer_active'] ) || $_GET['filter_offer_active'] === '' ) return;
+    if ( $_GET['filter_offer_active'] === '1' ) {
+        $query->set( 'meta_query', [ enroute_offer_active_meta_query() ] );
+    } else {
+        $query->set( 'meta_query', [ [ 'key' => '_offer_active', 'value' => '0', 'compare' => '=' ] ] );
+    }
+} );
