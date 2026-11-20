@@ -265,6 +265,7 @@ $lbl = 'style="display:block; font-size:0.8rem; font-weight:600; margin-bottom:0
             $date_1      = get_post_meta( $booking->ID, '_booking_date_1', true );
             $time_1      = get_post_meta( $booking->ID, '_booking_time_1', true );
             $date_2      = get_post_meta( $booking->ID, '_booking_date_2', true );
+            $event_date  = enroute_booking_event_date_text( (int) $booking->ID );
             $persons     = get_post_meta( $booking->ID, '_booking_persons', true );
             $submitted   = get_post_meta( $booking->ID, '_booking_submitted', true ) ?: get_the_date( 'd.m.Y', $booking->ID );
         ?>
@@ -277,10 +278,14 @@ $lbl = 'style="display:block; font-size:0.8rem; font-weight:600; margin-bottom:0
                     <p style="margin:0; font-weight:700; font-size:0.95rem;"><?php echo esc_html( $offer_title ); ?></p>
                     <?php endif; ?>
                     <p style="margin:0.25rem 0 0; font-size:0.85rem; color:#6b7280;">
-                        <?php esc_html_e( 'Wunschdatum:', 'enroute_offers' ); ?>
-                        <?php echo esc_html( trim( "$date_1 $time_1" ) ); ?>
-                        <?php if ( $date_2 ) : ?>
-                            &nbsp;|&nbsp;<?php esc_html_e( 'Ersatz:', 'enroute_offers' ); ?> <?php echo esc_html( $date_2 ); ?>
+                        <?php if ( $event_date !== '' ) : // fixed by the admin → instead of the wished date ?>
+                            <strong style="color:#111;"><?php esc_html_e( 'Durchführungsdatum:', 'enroute_offers' ); ?> <?php echo esc_html( $event_date ); ?></strong>
+                        <?php else : ?>
+                            <?php esc_html_e( 'Wunschdatum:', 'enroute_offers' ); ?>
+                            <?php echo esc_html( trim( enroute_format_date( $date_1 ) . " $time_1" ) ); ?>
+                            <?php if ( $date_2 ) : ?>
+                                &nbsp;|&nbsp;<?php esc_html_e( 'Ersatz:', 'enroute_offers' ); ?> <?php echo esc_html( enroute_format_date( $date_2 ) ); ?>
+                            <?php endif; ?>
                         <?php endif; ?>
                         <?php if ( $persons ) : ?>
                             &nbsp;|&nbsp;<?php echo esc_html( $persons ); ?> <?php esc_html_e( 'Personen', 'enroute_offers' ); ?>

@@ -520,6 +520,10 @@
                     this.errorMsg = t('errorDate','Bitte wählen Sie ein Wunschdatum.');
                     return;
                 }
+                if ( ! this.form.time_1 ) {
+                    this.errorMsg = t('errorTime','Bitte geben Sie eine Uhrzeit für das Wunschdatum ein.');
+                    return;
+                }
                 if ( ! ( parseInt( this.form.persons_under16, 10 ) > 0 || parseInt( this.form.persons_over16, 10 ) > 0 || parseInt( this.form.persons_companions, 10 ) > 0 ) ) {
                     this.errorMsg = t('errorPersons','Bitte geben Sie die Anzahl Personen an.');
                     return;

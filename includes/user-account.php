@@ -231,6 +231,7 @@ add_action( 'wp_enqueue_scripts', function() {
             'errorEmail'          => __( 'Bitte E-Mail eingeben.', 'enroute_offers' ),
             'errorEmailFull'      => __( 'Bitte geben Sie eine E-Mail-Adresse ein.', 'enroute_offers' ),
             'errorDate'           => __( 'Bitte wählen Sie ein Wunschdatum.', 'enroute_offers' ),
+            'errorTime'           => __( 'Bitte geben Sie eine Uhrzeit für das Wunschdatum ein.', 'enroute_offers' ),
             'errorAddress'        => __( 'Bitte geben Sie die Adresse ein (Strasse, PLZ und Ort).', 'enroute_offers' ),
             'errorPersons'        => __( 'Bitte geben Sie die Anzahl Personen an.', 'enroute_offers' ),
             'errorShort'          => __( 'Fehler.', 'enroute_offers' ),

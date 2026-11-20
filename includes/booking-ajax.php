@@ -41,6 +41,9 @@ function enroute_handle_booking_submission() {
     if ( ! $offer_id || ! $first_name || ! $last_name || ! $email || ! $date_1 ) {
         wp_send_json_error( [ 'message' => __( 'Bitte füllen Sie alle Pflichtfelder aus.', 'enroute_offers' ) ] );
     }
+    if ( $time_1 === '' ) {
+        wp_send_json_error( [ 'message' => __( 'Bitte geben Sie eine Uhrzeit für das Wunschdatum ein.', 'enroute_offers' ) ] );
+    }
     if ( $street === '' || $zip === '' || $place === '' ) {
         wp_send_json_error( [ 'message' => __( 'Bitte geben Sie die Adresse ein (Strasse, PLZ und Ort).', 'enroute_offers' ) ] );
     }
@@ -199,7 +202,8 @@ function enroute_handle_booking_submission() {
     }
 
     // ── Admin notification ───────────────────────────────────────────────────────
-    $admin_email = get_option( 'enroute_booking_admin_email', get_option( 'admin_email' ) );
+    // Admin of the offer's language (Settings → Emails), else the general admin e-mail
+    $admin_email = enroute_booking_admin_email( (string) get_post_meta( $offer_id, '_offer_language', true ) ?: $lang_code );
     $adm_subject = get_option( "enroute_booking_admin_subject_$lang_code", "Neue Buchungsanfrage: {angebot}" );
     $adm_body    = get_option( "enroute_booking_admin_body_$lang_code", '' );
     if ( ! $adm_body ) {

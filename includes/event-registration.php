@@ -38,7 +38,7 @@ function enroute_event_email_setting( string $key, string $lang ): string {
     $value    = (string) get_option( "enroute_event_{$key}_{$lang}", '' );
     if ( $value !== '' ) return $value;
     if ( $key === 'admin_email' ) {
-        return (string) get_option( 'enroute_booking_admin_email', get_option( 'admin_email' ) );
+        return enroute_booking_admin_email( $lang );
     }
     return enroute_event_email_defaults()[ $lang ][ $key ] ?? '';
 }

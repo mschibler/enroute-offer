@@ -114,7 +114,8 @@ function enroute_handle_userpass_booking(): void {
     ];
 
     // Send admin notification using settings template
-    $admin_email = get_option( 'enroute_booking_admin_email', get_option( 'admin_email' ) );
+    // Admin of the pass's language (Settings → Emails), else the general admin e-mail
+    $admin_email = enroute_booking_admin_email( (string) get_post_meta( $pass_type->ID, '_userpass_language', true ) );
     $admin_url   = admin_url( 'post.php?post=' . $booked_id . '&action=edit' );
     $placeholders['{admin_url}'] = $admin_url;
 

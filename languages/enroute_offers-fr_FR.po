@@ -1147,3 +1147,9 @@ msgstr "Veuillez indiquer le nombre de personnes."
 
 msgid "Bitte mindestens eine Anzahl angeben."
 msgstr "Veuillez indiquer au moins un nombre."
+
+msgid "Bitte geben Sie eine Uhrzeit für das Wunschdatum ein."
+msgstr "Veuillez indiquer une heure pour la date souhaitée."
+
+msgid "Durchführungsdatum:"
+msgstr "Date de réalisation :"

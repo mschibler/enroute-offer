@@ -325,7 +325,7 @@ $button_color_green = '#c9d56b'; // green button
                                 <input type="date" x-model="form.date_1" <?php echo $inp; ?>>
                             </div>
                             <div>
-                                <label <?php echo $lbl; ?>><?php esc_html_e( 'Uhrzeit', 'enroute_offers' ); ?></label>
+                                <label <?php echo $lbl; ?>><?php esc_html_e( 'Uhrzeit', 'enroute_offers' ); ?> *</label>
                                 <input type="time" x-model="form.time_1" <?php echo $inp; ?>>
                             </div>
                         </div>

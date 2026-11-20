@@ -112,7 +112,9 @@ function enroute_offers_settings_page() {
         }
 
         $fields = [
-            'enroute_booking_admin_email',
+            'enroute_booking_admin_email_de',
+            'enroute_booking_admin_email_fr',
+            'enroute_booking_admin_email_it',
             'enroute_booking_customer_subject_de',
             'enroute_booking_customer_body_de',
             'enroute_booking_customer_subject_fr',
@@ -143,7 +145,7 @@ function enroute_offers_settings_page() {
         ];
         foreach ( $fields as $f ) {
             if ( isset( $_POST[ $f ] ) ) {
-                update_option( $f, wp_unslash( $_POST[ $f ] ) );
+                update_option( $f, strpos( $f, '_admin_email' ) !== false ? sanitize_email( wp_unslash( $_POST[ $f ] ) ) : wp_unslash( $_POST[ $f ] ) );
             }
         }
         echo '<div class="notice notice-success"><p>' . esc_html__( 'Einstellungen gespeichert.', 'enroute_offers' ) . '</p></div>';
@@ -380,9 +382,19 @@ function enroute_offers_settings_page() {
 
             <h2><?php esc_html_e( 'Admin-E-Mail-Adresse', 'enroute_offers' ); ?></h2>
             <table class="form-table">
+                <?php foreach ( [ 'de' => 'Deutsch', 'fr' => 'Français', 'it' => 'Italiano' ] as $lang => $lang_label ) : ?>
                 <tr>
-                    <th><label for="enroute_booking_admin_email"><?php esc_html_e( 'E-Mail Angebote-Admin', 'enroute_offers' ); ?></label></th>
-                    <td><input type="email" id="enroute_booking_admin_email" name="enroute_booking_admin_email" value="<?php echo esc_attr( $vals['enroute_booking_admin_email'] ); ?>" class="regular-text"></td>
+                    <th><label for="enroute_booking_admin_email_<?php echo esc_attr( $lang ); ?>"><?php echo esc_html( sprintf( __( 'E-Mail Admin %s', 'enroute_offers' ), $lang_label ) ); ?></label></th>
+                    <td>
+                        <input type="email" id="enroute_booking_admin_email_<?php echo esc_attr( $lang ); ?>" name="enroute_booking_admin_email_<?php echo esc_attr( $lang ); ?>"
+                               value="<?php echo esc_attr( get_option( "enroute_booking_admin_email_$lang", '' ) ); ?>" class="regular-text"
+                               <?php if ( $lang !== 'de' ) : ?>placeholder="<?php echo esc_attr( enroute_booking_admin_email( 'de' ) ); ?>"<?php endif; ?>>
+                    </td>
+                </tr>
+                <?php endforeach; ?>
+                <tr>
+                    <th></th>
+                    <td><p class="description" style="margin:0;"><?php esc_html_e( 'Buchungsanfragen gehen an die Admin-E-Mail der Sprache des Angebots, User-Pass-Buchungen an die der Sprache des Passes. Leer = deutsche Admin-E-Mail.', 'enroute_offers' ); ?></p></td>
                 </tr>
             </table>
 
@@ -474,7 +486,7 @@ function enroute_offers_settings_page() {
 
             <h2><?php esc_html_e( 'Anmeldungen zu Veranstaltungen', 'enroute_offers' ); ?></h2>
             <p class="description">
-                <?php esc_html_e( 'Die Admin-Benachrichtigung geht an die Admin-E-Mail der Sprache der Veranstaltung (leer = E-Mail Angebote-Admin aus dem Tab «Emails»). Die Bestätigung geht an die angemeldete Person, in der Sprache, in der sie sich angemeldet hat.', 'enroute_offers' ); ?><br>
+                <?php esc_html_e( 'Die Admin-Benachrichtigung geht an die Admin-E-Mail der Sprache der Veranstaltung (leer = Admin-E-Mail dieser Sprache aus dem Tab «Emails», sonst die deutsche). Die Bestätigung geht an die angemeldete Person, in der Sprache, in der sie sich angemeldet hat.', 'enroute_offers' ); ?><br>
                 <?php esc_html_e( 'Platzhalter: {veranstaltung}, {datum}, {veranstaltungsort}, {anrede}, {vorname}, {nachname}, {institution}, {email}, {telefon}, {strasse}, {plz}, {ort}, {personen}, {personen_unter16}, {personen_ueber16}, {begleitpersonen}, {bemerkungen}, {userpass}, {admin_url}', 'enroute_offers' ); ?>
             </p>
             <?php foreach ( enroute_settings_languages() as $lang => $lang_label ) : ?>
@@ -484,7 +496,7 @@ function enroute_offers_settings_page() {
                     <th><label for="enroute_event_admin_email_<?php echo esc_attr( $lang ); ?>"><?php esc_html_e( 'Admin-E-Mail', 'enroute_offers' ); ?></label></th>
                     <td><input type="email" id="enroute_event_admin_email_<?php echo esc_attr( $lang ); ?>" name="enroute_event_admin_email_<?php echo esc_attr( $lang ); ?>"
                                value="<?php echo esc_attr( get_option( "enroute_event_admin_email_$lang", '' ) ); ?>" class="regular-text"
-                               placeholder="<?php echo esc_attr( get_option( 'enroute_booking_admin_email', get_option( 'admin_email' ) ) ); ?>"></td>
+                               placeholder="<?php echo esc_attr( enroute_booking_admin_email( $lang ) ); ?>"></td>
                 </tr>
                 <tr>
                     <th><label><?php esc_html_e( 'Betreff (Admin)', 'enroute_offers' ); ?></label></th>
@@ -584,3 +596,26 @@ function enroute_booking_mails_missing_userpass(): array {
     }
     return $missing;
 }
+
+/**
+ * Admin e-mail for bookings of a language (Settings → Emails); empty → the German one.
+ * The former single field "E-Mail Angebote-Admin" became the German address.
+ */
+function enroute_booking_admin_email( string $lang = '' ): string {
+    $lang = sanitize_key( $lang );
+    foreach ( array_unique( array_filter( [ $lang, 'de' ] ) ) as $l ) {
+        $email = trim( (string) get_option( "enroute_booking_admin_email_$l", '' ) );
+        if ( $email !== '' ) return $email;
+    }
+    return (string) get_option( 'enroute_booking_admin_email', get_option( 'admin_email' ) );
+}
+
+// One-time: old "E-Mail Angebote-Admin" → German admin e-mail (if that is still empty)
+add_action( 'admin_init', function() {
+    if ( get_option( 'enroute_admin_email_de_migrated' ) ) return;
+    $old = trim( (string) get_option( 'enroute_booking_admin_email', '' ) );
+    if ( $old !== '' && trim( (string) get_option( 'enroute_booking_admin_email_de', '' ) ) === '' ) {
+        update_option( 'enroute_booking_admin_email_de', $old );
+    }
+    update_option( 'enroute_admin_email_de_migrated', '1', false );
+} );
