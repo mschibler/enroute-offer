@@ -154,6 +154,7 @@ function enroute_handle_event_registration() {
     // Admin of the event's language
     $admin_email = enroute_event_email_setting( 'admin_email', $event_lang );
     $placeholders['{personen}'] = enroute_booking_persons_summary( $persons, $under16, $over16, $companions, $event_lang );
+    $placeholders['{anrede}']   = enroute_event_salutation( $salutation, $event_lang );
     if ( $admin_email && is_email( $admin_email ) ) {
         $reply = $headers;
         $reply[] = 'Reply-To: ' . trim( "$first_name $last_name" ) . ' <' . $email . '>';
@@ -167,6 +168,7 @@ function enroute_handle_event_registration() {
 
     // Confirmation to the person registering, in their language
     $placeholders['{personen}'] = enroute_booking_persons_summary( $persons, $under16, $over16, $companions, $conf_lang );
+    $placeholders['{anrede}']   = enroute_event_salutation( $salutation, $conf_lang );
     wp_mail(
         $email,
         strtr( enroute_event_email_setting( 'customer_subject', $conf_lang ), $placeholders ),
@@ -175,4 +177,9 @@ function enroute_handle_event_registration() {
     );
 
     wp_send_json_success( [ 'message' => __( 'Vielen Dank für Ihre Anmeldung. Sie erhalten in Kürze eine Bestätigungs-E-Mail.', 'enroute_offers' ) ] );
+}
+
+/** Herr / Frau / Divers in the language of the e-mail. */
+function enroute_event_salutation( string $salutation, string $lang ): string {
+    return ( $salutation !== '' && function_exists( 'enroute_t' ) ) ? enroute_t( $salutation, $lang ) : $salutation;
 }

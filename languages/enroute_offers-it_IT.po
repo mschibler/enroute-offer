@@ -1148,3 +1148,38 @@ msgstr "Si prega di indicare un orario per la data desiderata."
 
 msgid "Durchführungsdatum:"
 msgstr "Data di svolgimento:"
+
+msgid "Bitte Vorname, Nachname, E-Mail und Passwort ausfüllen."
+msgstr "Si prega di indicare nome, cognome, e-mail e password."
+
+msgid "Bitte wählen Sie eine Anrede."
+msgstr "Si prega di scegliere l'appellativo."
+
+msgid "E-Mail oder Benutzername"
+msgstr "E-mail o nome utente"
+
+msgid "Bitte E-Mail oder Benutzername und Passwort eingeben."
+msgstr "Si prega di inserire e-mail o nome utente e password."
+
+msgid ""
+"Kein Konto mit dieser E-Mail-Adresse oder diesem Benutzernamen gefunden."
+msgstr "Nessun account trovato con questo indirizzo e-mail o nome utente."
+
+msgid "Passwort vergessen?"
+msgstr "Password dimenticata?"
+
+msgid "Sie sind angemeldet als %s."
+msgstr "Ha effettuato l’accesso come %s."
+
+msgid "Zum Profil"
+msgstr "Al profilo"
+
+msgid "Passwort wiederholen"
+msgstr "Ripetere la password"
+
+msgid ""
+"Mindestens 8 Zeichen. Ihre Angaben werden bei Buchungen automatisch "
+"ausgefüllt."
+msgstr ""
+"Almeno 8 caratteri. I suoi dati verranno compilati automaticamente nelle "
+"prenotazioni."

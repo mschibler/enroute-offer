@@ -7,6 +7,7 @@ add_shortcode( 'enroute_offer_detail',      'enroute_offer_detail_sc'      );
 add_shortcode( 'enroute_guides_listing',    'enroute_guides_listing_sc'    );
 add_shortcode( 'enroute_featured_offer',    'enroute_featured_offer_sc'    );
 add_shortcode( 'enroute_user_profile',      'enroute_user_profile_sc'      );
+add_shortcode( 'enroute_account',           'enroute_account_sc'           );
 add_shortcode( 'enroute_userpass_booking',  'enroute_userpass_booking_sc'  );
 add_shortcode( 'enroute_blog_listing',      'enroute_blog_listing_sc'      );
 add_shortcode( 'enroute_poi_map',           'enroute_poi_map_sc'           );
@@ -120,6 +121,15 @@ function enroute_featured_offer_sc( array $atts ): string {
 // ══════════════════════════════════════════════════════════════════════════════
 // USER PROFILE
 // ══════════════════════════════════════════════════════════════════════════════
+
+/** [enroute_account redirect="URL"]: login / registration page. */
+function enroute_account_sc( $atts ): string {
+    $atts = shortcode_atts( [ 'redirect' => '' ], $atts, 'enroute_account' );
+    $enroute_account_redirect = $atts['redirect'] ? enroute_normalize_url( $atts['redirect'] ) : '';
+    ob_start();
+    include ENROUTE_OFFERS_PATH . 'templates/account-form.php';
+    return ob_get_clean();
+}
 
 function enroute_user_profile_sc(): string {
     ob_start();

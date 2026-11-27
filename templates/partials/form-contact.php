@@ -3,7 +3,7 @@
  * Contact person fields.
  * Shared by the offer booking form and the event registration form.
  * Expects $inp / $lbl (input + label style attributes) and an Alpine x-data with `form`.
- * $enroute_address_required = true marks street / ZIP / place as required (offer booking).
+ * $enroute_address_required = true marks salutation, street / ZIP / place as required (offer booking).
  */
 if ( ! defined( 'ABSPATH' ) ) exit;
 $addr_star = ! empty( $enroute_address_required ) ? ' *' : '';
@@ -15,7 +15,7 @@ $addr_star = ! empty( $enroute_address_required ) ? ' *' : '';
 
                         <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.6rem; margin-bottom:0.6rem;">
                             <div>
-                                <label <?php echo $lbl; ?>><?php esc_html_e( 'Anrede', 'enroute_offers' ); ?></label>
+                                <label <?php echo $lbl; ?>><?php esc_html_e( 'Anrede', 'enroute_offers' ); ?><?php echo $addr_star; ?></label>
                                 <select x-model="form.salutation" <?php echo $inp; ?>>
                                     <option value=""><?php esc_html_e( 'Bitte wählen', 'enroute_offers' ); ?></option>
                                     <option value="Herr"><?php esc_html_e( 'Herr', 'enroute_offers' ); ?></option>

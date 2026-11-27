@@ -41,16 +41,18 @@ add_action( 'wp_ajax_nopriv_enroute_login', 'enroute_handle_login' );
 function enroute_handle_login(): void {
     check_ajax_referer( 'enroute_user_nonce', 'nonce' );
 
-    $email    = sanitize_email( $_POST['email']    ?? '' );
+    // E-mail or username (like the standard WordPress login); field name stays "email"
+    $login    = trim( sanitize_text_field( wp_unslash( $_POST['email'] ?? '' ) ) );
     $password = $_POST['password'] ?? '';
 
-    if ( ! $email || ! $password ) {
-        wp_send_json_error( [ 'message' => __( 'Bitte E-Mail und Passwort eingeben.', 'enroute_offers' ) ] );
+    if ( $login === '' || ! $password ) {
+        wp_send_json_error( [ 'message' => __( 'Bitte E-Mail oder Benutzername und Passwort eingeben.', 'enroute_offers' ) ] );
     }
 
-    $user = get_user_by( 'email', $email );
+    $user = is_email( $login ) ? get_user_by( 'email', $login ) : get_user_by( 'login', $login );
+    if ( ! $user && is_email( $login ) ) $user = get_user_by( 'login', $login ); // username that looks like an e-mail
     if ( ! $user ) {
-        wp_send_json_error( [ 'message' => __( 'Kein Konto mit dieser E-Mail-Adresse gefunden.', 'enroute_offers' ) ] );
+        wp_send_json_error( [ 'message' => __( 'Kein Konto mit dieser E-Mail-Adresse oder diesem Benutzernamen gefunden.', 'enroute_offers' ) ] );
     }
 
     $result = wp_signon( [
@@ -81,8 +83,9 @@ function enroute_handle_register(): void {
     $email      = sanitize_email( $_POST['email']      ?? '' );
     $password   = $_POST['password']                   ?? '';
     $password2  = $_POST['password2']                  ?? '';
-    $first_name = sanitize_text_field( $_POST['first_name'] ?? '' );
-    $last_name  = sanitize_text_field( $_POST['last_name']  ?? '' );
+    // The registration forms send enroute_first_name / enroute_last_name (first_name / last_name accepted too)
+    $first_name = sanitize_text_field( wp_unslash( $_POST['enroute_first_name'] ?? $_POST['first_name'] ?? '' ) );
+    $last_name  = sanitize_text_field( wp_unslash( $_POST['enroute_last_name']  ?? $_POST['last_name']  ?? '' ) );
 
     if ( ! $email || ! $password || ! $first_name || ! $last_name ) {
         wp_send_json_error( [ 'message' => __( 'Bitte alle Pflichtfelder ausfüllen.', 'enroute_offers' ) ] );
@@ -235,6 +238,10 @@ add_action( 'wp_enqueue_scripts', function() {
             'errorAddress'        => __( 'Bitte geben Sie die Adresse ein (Strasse, PLZ und Ort).', 'enroute_offers' ),
             'errorPersons'        => __( 'Bitte geben Sie die Anzahl Personen an.', 'enroute_offers' ),
             'errorShort'          => __( 'Fehler.', 'enroute_offers' ),
+            'errorRegisterFields' => __( 'Bitte Vorname, Nachname, E-Mail und Passwort ausfüllen.', 'enroute_offers' ),
+            'errorPasswordLength' => __( 'Passwort muss mindestens 8 Zeichen lang sein.', 'enroute_offers' ),
+            'errorPasswordMatch'  => __( 'Passwörter stimmen nicht überein.', 'enroute_offers' ),
+            'errorSalutation'     => __( 'Bitte wählen Sie eine Anrede.', 'enroute_offers' ),
         ],
     ] );
     // Also expose userpass URL globally for booking form

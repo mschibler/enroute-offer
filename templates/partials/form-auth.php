@@ -43,7 +43,7 @@ if ( ! defined( 'ABSPATH' ) ) exit;
                                 <!-- Login form -->
                                 <div x-show="mode==='login'">
                                     <div style="margin-bottom:0.5rem;">
-                                        <input type="email" x-model="form.email" placeholder="<?php esc_attr_e( 'E-Mail', 'enroute_offers' ); ?>"
+                                        <input type="text" x-model="form.email" autocomplete="username" placeholder="<?php esc_attr_e( 'E-Mail oder Benutzername', 'enroute_offers' ); ?>"
                                                style="width:100%; padding:0.4rem 0.6rem; border:1px solid rgba(0,0,0,0.3); font-size:0.85rem; box-sizing:border-box;">
                                     </div>
                                     <div style="margin-bottom:0.5rem;">
@@ -55,6 +55,9 @@ if ( ! defined( 'ABSPATH' ) ) exit;
                                         <span x-show="!loading"><?php esc_html_e( 'Anmelden', 'enroute_offers' ); ?></span>
                                         <span x-show="loading">…</span>
                                     </button>
+                                    <p style="margin:0.4rem 0 0; font-size:0.75rem; text-align:center;">
+                                        <a href="<?php echo esc_url( wp_lostpassword_url() ); ?>" target="_blank" rel="noopener" style="color:#374151;"><?php esc_html_e( 'Passwort vergessen?', 'enroute_offers' ); ?></a>
+                                    </p>
                                 </div>
 
                                 <!-- Register form -->

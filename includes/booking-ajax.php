@@ -41,6 +41,9 @@ function enroute_handle_booking_submission() {
     if ( ! $offer_id || ! $first_name || ! $last_name || ! $email || ! $date_1 ) {
         wp_send_json_error( [ 'message' => __( 'Bitte füllen Sie alle Pflichtfelder aus.', 'enroute_offers' ) ] );
     }
+    if ( $salutation === '' ) {
+        wp_send_json_error( [ 'message' => __( 'Bitte wählen Sie eine Anrede.', 'enroute_offers' ) ] );
+    }
     if ( $time_1 === '' ) {
         wp_send_json_error( [ 'message' => __( 'Bitte geben Sie eine Uhrzeit für das Wunschdatum ein.', 'enroute_offers' ) ] );
     }
@@ -166,6 +169,9 @@ function enroute_handle_booking_submission() {
     // ── Detect language: visitor's language, then offer language, fall back to DE ─
     $lang_code = sanitize_key( $_POST['lang'] ?? '' ) ?: ( get_post_meta( $offer_id, '_offer_language', true ) ?: 'de' );
     if ( ! in_array( $lang_code, [ 'de', 'fr', 'it' ] ) ) $lang_code = 'de';
+
+    // {anrede}: Herr / Frau / Divers, in the e-mail language
+    $placeholders['{anrede}'] = ( $salutation !== '' && function_exists( 'enroute_t' ) ) ? enroute_t( $salutation, $lang_code ) : $salutation;
 
     // {userpass}: "Ja – EduPass Midi (gültig bis …)" / "Nein" / "Neuer User Pass angefragt: …" (in the e-mail language)
     $placeholders['{userpass}'] = enroute_booking_userpass_info( (int) $booking_id, $lang_code )['summary'];

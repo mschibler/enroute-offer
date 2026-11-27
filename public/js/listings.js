@@ -352,8 +352,9 @@
 
     // ── USER AUTH (login/register drawer) ────────────────────────────────────
     function registerUserAuth() {
-        Alpine.data( 'enrouteUserAuth', () => ({
-            mode:       'login',   // 'login' | 'register'
+        Alpine.data( 'enrouteUserAuth', ( opts = {} ) => ({
+            mode:       opts.mode || 'login',   // 'login' | 'register'
+            redirectTo: opts.redirectTo || '',  // login / registration page: where to go afterwards
             loading:    false,
             errorMsg:   '',
             loggedIn:   (typeof enrouteUserVars !== 'undefined') && enrouteUserVars.loggedIn,
@@ -367,6 +368,15 @@
 
             submit() {
                 this.errorMsg = '';
+                // Registration: check here, so the message says what is missing
+                if ( this.mode === 'register' ) {
+                    const f = this.form;
+                    if ( ! String( f.enroute_first_name ).trim() || ! String( f.enroute_last_name ).trim() || ! String( f.email ).trim() || ! f.password ) {
+                        this.errorMsg = t('errorRegisterFields','Bitte Vorname, Nachname, E-Mail und Passwort ausfüllen.'); return;
+                    }
+                    if ( f.password.length < 8 ) { this.errorMsg = t('errorPasswordLength','Passwort muss mindestens 8 Zeichen lang sein.'); return; }
+                    if ( f.password !== f.password2 ) { this.errorMsg = t('errorPasswordMatch','Passwörter stimmen nicht überein.'); return; }
+                }
                 this.loading  = true;
                 const action  = this.mode === 'login' ? 'enroute_login' : 'enroute_register';
                 const data    = new FormData();
@@ -378,6 +388,12 @@
                     .then(res => {
                         this.loading = false;
                         if (res.success) {
+                            // Login / registration page: go on (profile page), or reload this page
+                            if ( opts.redirectTo !== undefined ) {
+                                if ( this.redirectTo && this.redirectTo.split('#')[0] !== window.location.href.split('#')[0] ) window.location.href = this.redirectTo;
+                                else window.location.reload();
+                                return;
+                            }
                             this.loggedIn = true;
                             this.profile  = res.data.profile;
                             // Refresh nonces so booking form works with new user session
@@ -510,6 +526,10 @@
                 }
                 if ( ! this.form.email ) {
                     this.errorMsg = t('errorEmailFull','Bitte geben Sie eine E-Mail-Adresse ein.');
+                    return;
+                }
+                if ( ! this.form.salutation ) {
+                    this.errorMsg = t('errorSalutation','Bitte wählen Sie eine Anrede.');
                     return;
                 }
                 if ( ! String( this.form.street ).trim() || ! String( this.form.zip ).trim() || ! String( this.form.place ).trim() ) {

@@ -1153,3 +1153,39 @@ msgstr "Veuillez indiquer une heure pour la date souhaitée."
 
 msgid "Durchführungsdatum:"
 msgstr "Date de réalisation :"
+
+msgid "Bitte Vorname, Nachname, E-Mail und Passwort ausfüllen."
+msgstr "Veuillez indiquer prénom, nom, e-mail et mot de passe."
+
+msgid "Bitte wählen Sie eine Anrede."
+msgstr "Veuillez choisir une civilité."
+
+msgid "E-Mail oder Benutzername"
+msgstr "E-mail ou nom d'utilisateur"
+
+msgid "Bitte E-Mail oder Benutzername und Passwort eingeben."
+msgstr "Veuillez saisir l'e-mail ou le nom d'utilisateur et le mot de passe."
+
+msgid ""
+"Kein Konto mit dieser E-Mail-Adresse oder diesem Benutzernamen gefunden."
+msgstr ""
+"Aucun compte trouvé avec cette adresse e-mail ou ce nom d'utilisateur."
+
+msgid "Passwort vergessen?"
+msgstr "Mot de passe oublié ?"
+
+msgid "Sie sind angemeldet als %s."
+msgstr "Vous êtes connecté·e en tant que %s."
+
+msgid "Zum Profil"
+msgstr "Vers le profil"
+
+msgid "Passwort wiederholen"
+msgstr "Répéter le mot de passe"
+
+msgid ""
+"Mindestens 8 Zeichen. Ihre Angaben werden bei Buchungen automatisch "
+"ausgefüllt."
+msgstr ""
+"Au moins 8 caractères. Vos données seront automatiquement reprises lors des "
+"réservations."

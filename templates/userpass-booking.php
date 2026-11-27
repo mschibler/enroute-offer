@@ -121,7 +121,7 @@ if ( is_user_logged_in() ) {
                 <div x-show="errorMsg" style="display:none; margin-bottom:0.5rem; padding:0.5rem; background:#fef2f2; color:#991b1b; font-size:0.8rem;" x-text="errorMsg"></div>
 
                 <div x-show="mode==='login'" style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-                    <input type="email" x-model="form.email" placeholder="<?php esc_attr_e( 'E-Mail', 'enroute_offers' ); ?>"
+                    <input type="text" x-model="form.email" autocomplete="username" placeholder="<?php esc_attr_e( 'E-Mail oder Benutzername', 'enroute_offers' ); ?>"
                            style="flex:1; min-width:180px; padding:0.4rem 0.6rem; border:1px solid #ccc; font-size:0.85rem;">
                     <input type="password" x-model="form.password" placeholder="<?php esc_attr_e( 'Passwort', 'enroute_offers' ); ?>"
                            style="flex:1; min-width:150px; padding:0.4rem 0.6rem; border:1px solid #ccc; font-size:0.85rem;">

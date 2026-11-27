@@ -2,17 +2,17 @@
 /**
  * User profile page template.
  * Shortcode: [enroute_user_profile]
- * - Redirects to login (via booking drawer) if not logged in
+ * - Not logged in: login / registration form (templates/account-form.php)
  * - Shows address data with inline edit
  * - Shows list of user's bookings
  */
 if ( ! defined( 'ABSPATH' ) ) exit;
 
 if ( ! is_user_logged_in() ) {
-    // Redirect to profile page after login — store current URL
-    $current_url = get_permalink();
-    wp_safe_redirect( add_query_arg( 'enroute_redirect', urlencode( $current_url ), $current_url ) );
-    exit;
+    // Not logged in: login / registration form; afterwards this page reloads with the profile
+    $enroute_account_redirect = get_permalink();
+    include ENROUTE_OFFERS_PATH . 'templates/account-form.php';
+    return;
 }
 
 $user_id = get_current_user_id();

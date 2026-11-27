@@ -212,7 +212,7 @@ function enroute_offers_settings_page() {
         $vals[ $key ] = get_option( $key, $def );
     }
 
-    $hint = '<small style="color:#666;">' . esc_html__( 'Verfügbare Platzhalter: {angebot}, {vorname}, {nachname}, {email}, {telefon}, {institution}, {strasse}, {plz}, {ort}, {datum1}, {uhrzeit1}, {datum2}, {uhrzeit2}, {personen}, {personen_unter16}, {personen_ueber16}, {begleitpersonen}, {bemerkungen}, {userpass}, {admin_url}', 'enroute_offers' ) . '</small>';
+    $hint = '<small style="color:#666;">' . esc_html__( 'Verfügbare Platzhalter: {angebot}, {anrede}, {vorname}, {nachname}, {email}, {telefon}, {institution}, {strasse}, {plz}, {ort}, {datum1}, {uhrzeit1}, {datum2}, {uhrzeit2}, {personen}, {personen_unter16}, {personen_ueber16}, {begleitpersonen}, {bemerkungen}, {userpass}, {admin_url}', 'enroute_offers' ) . '</small>';
     ?>
     <div class="wrap">
         <h1><?php esc_html_e( 'Angebote – Einstellungen', 'enroute_offers' ); ?></h1>
@@ -487,7 +487,7 @@ function enroute_offers_settings_page() {
             <h2><?php esc_html_e( 'Anmeldungen zu Veranstaltungen', 'enroute_offers' ); ?></h2>
             <p class="description">
                 <?php esc_html_e( 'Die Admin-Benachrichtigung geht an die Admin-E-Mail der Sprache der Veranstaltung (leer = Admin-E-Mail dieser Sprache aus dem Tab «Emails», sonst die deutsche). Die Bestätigung geht an die angemeldete Person, in der Sprache, in der sie sich angemeldet hat.', 'enroute_offers' ); ?><br>
-                <?php esc_html_e( 'Platzhalter: {veranstaltung}, {datum}, {veranstaltungsort}, {anrede}, {vorname}, {nachname}, {institution}, {email}, {telefon}, {strasse}, {plz}, {ort}, {personen}, {personen_unter16}, {personen_ueber16}, {begleitpersonen}, {bemerkungen}, {userpass}, {admin_url}', 'enroute_offers' ); ?>
+                <?php esc_html_e( 'Platzhalter: {veranstaltung}, {datum}, {veranstaltungsort}, {anrede}, {vorname}, {nachname}, {institution}, {email}, {telefon}, {strasse}, {plz}, {ort}, {personen}, {personen_unter16}, {personen_ueber16}, {begleitpersonen}, {bemerkungen}, {admin_url}', 'enroute_offers' ); ?>
             </p>
             <?php foreach ( enroute_settings_languages() as $lang => $lang_label ) : ?>
             <h3><?php echo esc_html( $lang_label ); ?></h3>

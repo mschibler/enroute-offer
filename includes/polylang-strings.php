@@ -31,6 +31,7 @@ function enroute_pll_string_groups(): array {
         'includes/userpass-ajax.php'      => 'Enroute – User Pass Buchung',
         'includes/helpers.php'            => 'Enroute – Allgemein',
         'templates/partials/form-auth.php'    => 'Enroute – Formulare (Buchung & Anmeldung)',
+        'templates/account-form.php'          => 'Enroute – Formulare (Buchung & Anmeldung)',
         'templates/partials/form-contact.php' => 'Enroute – Formulare (Buchung & Anmeldung)',
         'templates/partials/form-group.php'   => 'Enroute – Formulare (Buchung & Anmeldung)',
         'templates/events-listing.php'    => 'Enroute – Veranstaltungen',
