@@ -75,6 +75,15 @@ function enroute_handle_login(): void {
 // AJAX — REGISTER
 // ══════════════════════════════════════════════════════════════════════════════
 
+/**
+ * Registration via the Enroute forms allowed on this site.
+ * Own setting (Settings → General), so it works on a multisite where registration
+ * is switched off network-wide. Not saved yet → allowed.
+ */
+function enroute_registration_allowed(): bool {
+    return get_option( 'enroute_allow_registration', '1' ) !== '0';
+}
+
 add_action( 'wp_ajax_nopriv_enroute_register', 'enroute_handle_register' );
 
 function enroute_handle_register(): void {
@@ -107,7 +116,7 @@ function enroute_handle_register(): void {
         wp_send_json_error( [ 'message' => __( 'Diese E-Mail-Adresse ist bereits registriert.', 'enroute_offers' ) ] );
     }
 
-    if ( ! get_option( 'users_can_register' ) ) {
+    if ( ! enroute_registration_allowed() ) {
         wp_send_json_error( [ 'message' => __( 'Registrierung ist deaktiviert.', 'enroute_offers' ) ] );
     }
 
@@ -117,9 +126,12 @@ function enroute_handle_register(): void {
         wp_send_json_error( [ 'message' => $user_id->get_error_message() ] );
     }
 
-    // Set role to subscriber
-    $user = new WP_User( $user_id );
-    $user->set_role( 'subscriber' );
+    // Subscriber of THIS site (in a multisite the new network user is added to this site only)
+    if ( is_multisite() ) {
+        add_user_to_blog( get_current_blog_id(), $user_id, 'subscriber' );
+    } else {
+        ( new WP_User( $user_id ) )->set_role( 'subscriber' );
+    }
 
     // Save name
     wp_update_user( [

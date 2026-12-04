@@ -46,6 +46,8 @@ function enroute_offers_settings_page() {
         // Profile page URL
         if ( isset( $_POST['enroute_profile_page_url'] ) ) {
             update_option( 'enroute_profile_page_url', enroute_normalize_url( wp_unslash( $_POST['enroute_profile_page_url'] ) ) );
+            // Same tab (General): registration on this site via the Enroute forms
+            update_option( 'enroute_allow_registration', empty( $_POST['enroute_allow_registration'] ) ? '0' : '1' );
         }
         // Userpass page URL
         if ( isset( $_POST['enroute_userpass_page_url'] ) ) {
@@ -236,6 +238,16 @@ function enroute_offers_settings_page() {
 
             <h2><?php esc_html_e( 'Benutzerprofile', 'enroute_offers' ); ?></h2>
             <table class="form-table">
+                <tr>
+                    <th><?php esc_html_e( 'Registrierung', 'enroute_offers' ); ?></th>
+                    <td>
+                        <label>
+                            <input type="checkbox" name="enroute_allow_registration" value="1" <?php checked( enroute_registration_allowed() ); ?>>
+                            <?php esc_html_e( 'Besucher können sich über die Enroute-Formulare registrieren', 'enroute_offers' ); ?>
+                        </label>
+                        <p class="description"><?php esc_html_e( 'Gilt nur für diese Website, unabhängig von der Netzwerk-Einstellung der Multisite. Neue Konten erhalten die Rolle «Abonnent» auf dieser Website. Die Standard-Registrierung von WordPress (wp-login.php) bleibt wie im Netzwerk eingestellt.', 'enroute_offers' ); ?></p>
+                    </td>
+                </tr>
                 <tr>
                     <th><label for="enroute_profile_page_url"><?php esc_html_e( 'Profil-Seiten-URL', 'enroute_offers' ); ?></label></th>
                     <td>

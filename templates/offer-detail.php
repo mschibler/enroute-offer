@@ -77,9 +77,16 @@ if ( ! empty( $resources_ids ) ) {
         'order'       => 'ASC',
     ]);
     foreach ( $res_posts as $r ) {
+        // File → file icon; no file: external link (like in the resources listing) or the resource page → web icon
         $file_id  = get_post_meta( $r->ID, '_resource_file_id', true );
-        $file_url = $file_id ? wp_get_attachment_url( $file_id ) : get_permalink( $r->ID );
-        $resources[] = [ 'title' => $r->post_title, 'url' => $file_url ];
+        $file_url = $file_id ? wp_get_attachment_url( $file_id ) : '';
+        $ext_link = $file_url ? '' : trim( (string) get_post_meta( $r->ID, '_resource_external_link', true ) );
+        if ( $ext_link && function_exists( 'enroute_normalize_url' ) ) $ext_link = enroute_normalize_url( $ext_link );
+        $resources[] = [
+            'title' => html_entity_decode( $r->post_title, ENT_QUOTES | ENT_HTML5, 'UTF-8' ),
+            'url'   => $file_url ?: ( $ext_link ?: get_permalink( $r->ID ) ),
+            'kind'  => $file_url ? 'file' : 'web',
+        ];
     }
 }
 
@@ -195,8 +202,13 @@ $button_color_green = '#c9d56b'; // green button
                         <p style="margin:0; line-height:1.4;">
                             <a href="<?php echo esc_url( $res['url'] ); ?>"
                                target="_blank" rel="noopener noreferrer"
-                               style="color:inherit; text-decoration:underline;">
-                                <?php echo esc_html( $res['title'] ); ?>
+                               style="color:inherit; text-decoration:underline; display:inline-flex; align-items:baseline; gap:0.3em;">
+                                <?php if ( $res['kind'] === 'file' ) : // file icon ?>
+                                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:0.9em; height:0.9em; flex-shrink:0; position:relative; top:0.1em;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+                                <?php else : // web icon ?>
+                                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:0.9em; height:0.9em; flex-shrink:0; position:relative; top:0.1em;"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                                <?php endif; ?>
+                                <span><?php echo esc_html( $res['title'] ); ?></span>
                             </a>
                         </p>
                     <?php endforeach; ?>
