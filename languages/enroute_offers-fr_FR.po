@@ -1287,3 +1287,18 @@ msgid ""
 msgstr ""
 "Merci pour votre inscription. Veuillez ouvrir ce lien et cliquer sur « "
 "Confirmer l'adresse e-mail » :"
+
+msgid "Das aktuelle Passwort ist falsch."
+msgstr "Le mot de passe actuel est incorrect."
+
+msgid "Ihr Passwort wurde geändert."
+msgstr "Votre mot de passe a été modifié."
+
+msgid "Passwort ändern"
+msgstr "Modifier le mot de passe"
+
+msgid "Aktuelles Passwort"
+msgstr "Mot de passe actuel"
+
+msgid "Neues Passwort"
+msgstr "Nouveau mot de passe"

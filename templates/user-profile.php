@@ -260,6 +260,36 @@ $lbl = 'style="display:block; font-size:0.8rem; font-weight:600; margin-bottom:0
         <?php endif; ?>
     </div>
 
+    <!-- ── Password ───────────────────────────────────────────────────────── -->
+    <div x-data="{ open:false, cur:'', pw:'', pw2:'', busy:false, msg:'', err:'',
+        save() {
+            this.msg=''; this.err=''; this.busy=true;
+            const d=new FormData(); d.append('action','enroute_change_password'); d.append('nonce',enrouteUserVars.nonce);
+            d.append('current_password',this.cur); d.append('new_password',this.pw); d.append('new_password2',this.pw2);
+            fetch(enrouteUserVars.ajaxUrl,{method:'POST',body:d}).then(r=>r.json()).then(res=>{
+                this.busy=false;
+                if(res.success){ this.msg=res.data.message; this.cur=this.pw=this.pw2=''; this.open=false; if(res.data.nonce) enrouteUserVars.nonce=res.data.nonce; }
+                else { this.err=(res.data&&res.data.message)||''; }
+            }).catch(()=>{ this.busy=false; });
+        } }" style="margin-bottom:2rem;">
+        <h3 style="font-size:1rem; font-weight:700; margin-bottom:0.5rem;"><?php esc_html_e( 'Passwort', 'enroute_offers' ); ?></h3>
+        <p x-show="msg" x-text="msg" style="display:none; margin:0 0 0.5rem; padding:0.5rem 0.75rem; background:#d4edda; color:#155724; font-size:0.85rem;"></p>
+        <button type="button" x-show="!open" @click="open=true" style="padding:0.4rem 1rem; border:1px solid #ccc; background:#fff; font-size:0.85rem; cursor:pointer;"><?php esc_html_e( 'Passwort ändern', 'enroute_offers' ); ?></button>
+        <div x-show="open" style="display:none; max-width:420px;">
+            <p x-show="err" x-text="err" style="display:none; margin:0 0 0.5rem; padding:0.5rem 0.75rem; background:#fef2f2; color:#991b1b; font-size:0.85rem;"></p>
+            <label <?php echo $lbl; ?>><?php esc_html_e( 'Aktuelles Passwort', 'enroute_offers' ); ?></label>
+            <input type="password" x-model="cur" autocomplete="current-password" <?php echo $inp; ?>>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; margin-top:0.5rem;">
+                <div><label <?php echo $lbl; ?>><?php esc_html_e( 'Neues Passwort', 'enroute_offers' ); ?></label><input type="password" x-model="pw" autocomplete="new-password" <?php echo $inp; ?>></div>
+                <div><label <?php echo $lbl; ?>><?php esc_html_e( 'Passwort wiederholen', 'enroute_offers' ); ?></label><input type="password" x-model="pw2" autocomplete="new-password" <?php echo $inp; ?>></div>
+            </div>
+            <div style="display:flex; gap:0.5rem; margin-top:0.75rem;">
+                <button type="button" @click="save()" :disabled="busy" style="padding:0.4rem 1rem; background:#111; color:#fff; border:none; font-size:0.85rem; cursor:pointer;"><?php esc_html_e( 'Speichern', 'enroute_offers' ); ?></button>
+                <button type="button" @click="open=false; err=''" style="padding:0.4rem 1rem; border:1px solid #ccc; background:#fff; font-size:0.85rem; cursor:pointer;"><?php esc_html_e( 'Abbrechen', 'enroute_offers' ); ?></button>
+            </div>
+        </div>
+    </div>
+
     <!-- ── Bookings section ───────────────────────────────────────────────── -->
     <h3 style="font-size:1rem; font-weight:700; margin-bottom:1rem;"><?php esc_html_e( 'Meine Buchungsanfragen', 'enroute_offers' ); ?></h3>
 

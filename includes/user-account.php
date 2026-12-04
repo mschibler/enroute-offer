@@ -407,3 +407,54 @@ add_filter( 'login_redirect', function( string $redirect_to, string $requested_r
 
 // Profile page is no longer protected by redirect — non-logged-in users see the
 // login/register form rendered by the [enroute_user_profile] shortcode.
+
+// ══════════════════════════════════════════════════════════════════════════════
+// NO BACKEND FOR VISITOR ACCOUNTS
+// Users who cannot edit posts (role "Abonnent", e.g. accounts from the
+// registration form) don't get the dashboard or the admin bar; they use the
+// profile page instead. AJAX / admin-post requests keep working.
+// ══════════════════════════════════════════════════════════════════════════════
+
+function enroute_user_without_backend(): bool {
+    return is_user_logged_in() && ! current_user_can( 'edit_posts' ) && ! ( is_multisite() && is_super_admin() );
+}
+
+add_action( 'admin_init', function() {
+    if ( wp_doing_ajax() || ( defined( 'DOING_CRON' ) && DOING_CRON ) ) return;
+    if ( isset( $GLOBALS['pagenow'] ) && $GLOBALS['pagenow'] === 'admin-post.php' ) return;
+    if ( ! enroute_user_without_backend() ) return;
+    $target = (string) get_option( 'enroute_profile_page_url', '' );
+    if ( $target && function_exists( 'enroute_translated_page_url' ) ) $target = enroute_translated_page_url( $target, 'enroute_user_profile' );
+    wp_safe_redirect( $target ?: home_url( '/' ) );
+    exit;
+} );
+
+add_filter( 'show_admin_bar', function( $show ) {
+    return enroute_user_without_backend() ? false : $show;
+} );
+
+// ══════════════════════════════════════════════════════════════════════════════
+// AJAX — CHANGE PASSWORD (profile page; replaces the backend profile)
+// ══════════════════════════════════════════════════════════════════════════════
+
+add_action( 'wp_ajax_enroute_change_password', function() {
+    check_ajax_referer( 'enroute_user_nonce', 'nonce' );
+    $user     = wp_get_current_user();
+    $current  = (string) ( $_POST['current_password'] ?? '' );
+    $new      = (string) ( $_POST['new_password'] ?? '' );
+    $new2     = (string) ( $_POST['new_password2'] ?? '' );
+    if ( ! $user->exists() ) wp_send_json_error( [ 'message' => __( 'Ungültige Anfrage.', 'enroute_offers' ) ], 403 );
+    if ( ! wp_check_password( $current, $user->user_pass, $user->ID ) ) {
+        wp_send_json_error( [ 'message' => __( 'Das aktuelle Passwort ist falsch.', 'enroute_offers' ) ] );
+    }
+    if ( strlen( $new ) < 8 ) wp_send_json_error( [ 'message' => __( 'Passwort muss mindestens 8 Zeichen lang sein.', 'enroute_offers' ) ] );
+    if ( $new !== $new2 )     wp_send_json_error( [ 'message' => __( 'Passwörter stimmen nicht überein.', 'enroute_offers' ) ] );
+
+    wp_set_password( $new, $user->ID );          // ends all sessions …
+    wp_set_current_user( $user->ID );
+    wp_set_auth_cookie( $user->ID, true );       // … so log in again right away
+    wp_send_json_success( [
+        'message' => __( 'Ihr Passwort wurde geändert.', 'enroute_offers' ),
+        'nonce'   => wp_create_nonce( 'enroute_user_nonce' ),
+    ] );
+} );
