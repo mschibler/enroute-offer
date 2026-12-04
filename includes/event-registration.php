@@ -176,7 +176,7 @@ function enroute_handle_event_registration() {
         $headers
     );
 
-    wp_send_json_success( [ 'message' => __( 'Vielen Dank für Ihre Anmeldung. Sie erhalten in Kürze eine Bestätigungs-E-Mail.', 'enroute_offers' ) ] );
+    wp_send_json_success( [ 'message' => __( 'Vielen Dank für Ihre Anmeldung. Sie erhalten in Kürze eine Bestätigungs-E-Mail.', 'enroute_offers' ) . ( function_exists( 'enroute_verify_success_note' ) ? enroute_verify_success_note() : '' ) ] );
 }
 
 /** Herr / Frau / Divers in the language of the e-mail. */

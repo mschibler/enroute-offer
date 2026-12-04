@@ -11,6 +11,11 @@ function enroute_handle_userpass_booking(): void {
         wp_send_json_error( [ 'message' => __( 'Ungültige Anfrage.', 'enroute_offers' ) ], 403 );
     }
 
+    // Unconfirmed new account: only the first user pass booking
+    if ( function_exists( 'enroute_verify_booking_block' ) && ( $block = enroute_verify_booking_block( 'enroute_booked_pass', '_booked_pass_user_id' ) ) ) {
+        wp_send_json_error( [ 'message' => $block ] );
+    }
+
     $pass_type_id = absint( $_POST['pass_type_id'] ?? 0 );
     $salutation   = sanitize_text_field( $_POST['salutation']  ?? '' );
     $first_name   = sanitize_text_field( $_POST['first_name']  ?? '' );
@@ -179,7 +184,7 @@ function enroute_handle_userpass_booking(): void {
     wp_mail( $email, $cust_subject, $cust_body, [ 'Content-Type: text/plain; charset=UTF-8' ] );
 
     wp_send_json_success( [
-        'message'    => __( 'Ihre User Pass Anfrage wurde erfolgreich übermittelt. Sie erhalten in Kürze eine Bestätigungs-E-Mail.', 'enroute_offers' ),
+        'message'    => __( 'Ihre User Pass Anfrage wurde erfolgreich übermittelt. Sie erhalten in Kürze eine Bestätigungs-E-Mail.', 'enroute_offers' ) . ( function_exists( 'enroute_verify_success_note' ) ? enroute_verify_success_note() : '' ),
         'booked_id'  => $booked_id,
     ] );
 }

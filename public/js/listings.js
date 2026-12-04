@@ -272,10 +272,23 @@
                             this.submitted  = true;
                             this.successMsg = res.data.message;
                         } else {
-                            this.errorMsg = res.data.message || t('errorShort','Fehler.');
+                            this.errorMsg   = res.data.message || t('errorShort','Fehler.');
+                            this.unverified = !! res.data.unverified;
                         }
                     })
                     .catch(() => { this.loading = false; this.errorMsg = t('errorConnection','Verbindungsfehler. Bitte versuchen Sie es erneut.'); });
+            },
+
+            // Send the confirmation link again (login refused because the e-mail is not confirmed)
+            resend() {
+                const data = new FormData();
+                data.append('action', 'enroute_resend_verification');
+                data.append('nonce', enrouteUserVars.nonce);
+                data.append('email', this.form.email || '');
+                if ( typeof enrouteBookingVars !== 'undefined' && enrouteBookingVars.lang ) data.append('lang', enrouteBookingVars.lang);
+                fetch(enrouteUserVars.ajaxUrl, { method:'POST', body:data })
+                    .then(r => r.json())
+                    .then(res => { this.unverified = false; this.errorMsg = ''; this.infoMsg = (res.data && res.data.message) || ''; });
             },
         }) );
     }
@@ -357,6 +370,8 @@
             redirectTo: opts.redirectTo || '',  // login / registration page: where to go afterwards
             loading:    false,
             errorMsg:   '',
+            infoMsg:    '',      // e.g. "please confirm your e-mail" after registering
+            unverified: false,   // login refused: e-mail not confirmed yet → offer to resend the link
             loggedIn:   (typeof enrouteUserVars !== 'undefined') && enrouteUserVars.loggedIn,
             profile:    (typeof enrouteUserVars !== 'undefined') ? enrouteUserVars.profile : {},
             form: {
@@ -378,10 +393,12 @@
                     if ( f.password !== f.password2 ) { this.errorMsg = t('errorPasswordMatch','Passwörter stimmen nicht überein.'); return; }
                 }
                 this.loading  = true;
+                this.unverified = false;
                 const action  = this.mode === 'login' ? 'enroute_login' : 'enroute_register';
                 const data    = new FormData();
                 data.append('action', action);
                 data.append('nonce', enrouteUserVars.nonce);
+                if ( typeof enrouteBookingVars !== 'undefined' && enrouteBookingVars.lang ) data.append('lang', enrouteBookingVars.lang);
                 Object.entries(this.form).forEach(([k,v]) => data.append(k,v));
                 fetch(enrouteUserVars.ajaxUrl, { method:'POST', body:data })
                     .then(r => r.json())
@@ -396,6 +413,7 @@
                             }
                             this.loggedIn = true;
                             this.profile  = res.data.profile;
+                            if ( action === 'enroute_register' ) this.infoMsg = res.data.message || '';
                             // Refresh nonces so booking form works with new user session
                             const nd = new FormData();
                             nd.append('action', 'enroute_refresh_nonces');
@@ -411,10 +429,23 @@
                                     window.dispatchEvent(new CustomEvent('enroute:loggedin', { detail: res.data.profile }));
                                 });
                         } else {
-                            this.errorMsg = res.data.message || t('errorShort','Fehler.');
+                            this.errorMsg   = res.data.message || t('errorShort','Fehler.');
+                            this.unverified = !! res.data.unverified;
                         }
                     })
                     .catch(() => { this.loading = false; this.errorMsg = t('errorConnection','Verbindungsfehler. Bitte versuchen Sie es erneut.'); });
+            },
+
+            // Send the confirmation link again (login refused because the e-mail is not confirmed)
+            resend() {
+                const data = new FormData();
+                data.append('action', 'enroute_resend_verification');
+                data.append('nonce', enrouteUserVars.nonce);
+                data.append('email', this.form.email || '');
+                if ( typeof enrouteBookingVars !== 'undefined' && enrouteBookingVars.lang ) data.append('lang', enrouteBookingVars.lang);
+                fetch(enrouteUserVars.ajaxUrl, { method:'POST', body:data })
+                    .then(r => r.json())
+                    .then(res => { this.unverified = false; this.errorMsg = ''; this.infoMsg = (res.data && res.data.message) || ''; });
             },
         }) );
     }

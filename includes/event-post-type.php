@@ -572,9 +572,11 @@ function enroute_events_page_url(): string {
  * 3. Fallback: the page of the current language that contains $shortcode.
  * Otherwise $url is returned unchanged.
  */
-function enroute_translated_page_url( string $url, string $shortcode = '' ): string {
-    if ( ! function_exists( 'pll_get_post' ) || ! function_exists( 'pll_current_language' ) || ! pll_current_language() ) return $url;
-    $lang = (string) pll_current_language();
+function enroute_translated_page_url( string $url, string $shortcode = '', string $lang = '' ): string {
+    // $lang: a given language instead of the current one (e.g. links in e-mails)
+    if ( ! function_exists( 'pll_get_post' ) || ! function_exists( 'pll_current_language' ) ) return $url;
+    $lang = $lang ?: (string) pll_current_language();
+    if ( ! $lang ) return $url;
 
     if ( $url ) {
         $page_id = 0;

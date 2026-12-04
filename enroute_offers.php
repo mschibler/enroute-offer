@@ -3,7 +3,7 @@
  * Plugin Name: Enroute Offers
  * Plugin URI:  https://example.com/enroute-offers
  * Description: Manages Offers, Events, Stations and Resources with multilingual support (DE, FR, IT).
- * Version:     1.6.2
+ * Version:     1.7.1
  * Author:      Enroute
  * Text Domain: enroute_offers
  * Domain Path: /languages
@@ -11,7 +11,7 @@
 
 if ( ! defined( 'ABSPATH' ) ) exit;
 
-define( 'ENROUTE_OFFERS_VERSION', '1.6.2' );
+define( 'ENROUTE_OFFERS_VERSION', '1.7.1' );
 define( 'ENROUTE_OFFERS_PATH', plugin_dir_path( __FILE__ ) );
 define( 'ENROUTE_OFFERS_URL',  plugin_dir_url( __FILE__ ) );
 
@@ -27,6 +27,7 @@ require_once ENROUTE_OFFERS_PATH . 'includes/booking-settings.php';
 require_once ENROUTE_OFFERS_PATH . 'includes/booking-ajax.php';
 require_once ENROUTE_OFFERS_PATH . 'includes/guide-post-type.php';
 require_once ENROUTE_OFFERS_PATH . 'includes/user-account.php';
+require_once ENROUTE_OFFERS_PATH . 'includes/email-verification.php';
 require_once ENROUTE_OFFERS_PATH . 'includes/userpass-cpt.php';
 require_once ENROUTE_OFFERS_PATH . 'includes/poi-post-type.php';
 require_once ENROUTE_OFFERS_PATH . 'includes/userpass-ajax.php';

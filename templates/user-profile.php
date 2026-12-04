@@ -53,6 +53,15 @@ $lbl = 'style="display:block; font-size:0.8rem; font-weight:600; margin-bottom:0
         ><?php esc_html_e( 'Abmelden', 'enroute_offers' ); ?></button>
     </div>
 
+    <?php echo function_exists( 'enroute_verify_notice_html' ) ? enroute_verify_notice_html() : ''; ?>
+    <?php if ( function_exists( 'enroute_user_unverified' ) && enroute_user_unverified( $user_id ) ) : ?>
+    <div x-data="enrouteUserAuth()" style="margin-bottom:1rem; padding:0.75rem 1rem; background:#fffbeb; border:1px solid #fcd34d; color:#92400e; font-size:0.9rem;">
+        <?php esc_html_e( 'Bitte bestätigen Sie Ihre E-Mail-Adresse über den Link in der E-Mail, die wir Ihnen geschickt haben. Bis dahin ist nur eine Buchung möglich, und Sie können sich nicht erneut anmelden.', 'enroute_offers' ); ?>
+        <button type="button" x-show="!infoMsg" @click="resend()" style="display:block; margin-top:0.4rem; padding:0; background:none; border:none; text-decoration:underline; cursor:pointer; color:inherit; font-size:0.85rem;"><?php esc_html_e( 'Bestätigungslink erneut senden', 'enroute_offers' ); ?></button>
+        <p x-show="infoMsg" x-text="infoMsg" style="display:none; margin:0.4rem 0 0; font-size:0.85rem;"></p>
+    </div>
+    <?php endif; ?>
+
     <!-- ── Success / Error message ────────────────────────────────────────── -->
     <div x-show="message" style="display:none; margin-bottom:1rem; padding:0.75rem 1rem; background:#d4edda; border:1px solid #c3e6cb; color:#155724; font-size:0.9rem;" x-text="message"></div>
     <div x-show="errorMsg" style="display:none; margin-bottom:1rem; padding:0.75rem 1rem; background:#f8d7da; border:1px solid #f5c6cb; color:#721c24; font-size:0.9rem;" x-text="errorMsg"></div>

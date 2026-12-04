@@ -119,6 +119,8 @@ if ( is_user_logged_in() ) {
                     </button>
                 </div>
                 <div x-show="errorMsg" style="display:none; margin-bottom:0.5rem; padding:0.5rem; background:#fef2f2; color:#991b1b; font-size:0.8rem;" x-text="errorMsg"></div>
+                                <button type="button" x-show="unverified" @click="resend()" style="display:none; margin:-0.25rem 0 0.5rem; padding:0; background:none; border:none; font-size:0.8rem; text-decoration:underline; cursor:pointer; color:#991b1b;"><?php esc_html_e( 'Bestätigungslink erneut senden', 'enroute_offers' ); ?></button>
+                                <div x-show="infoMsg && !loggedIn" style="display:none; margin-bottom:0.5rem; padding:0.5rem; background:#ecfdf5; color:#065f46; font-size:0.8rem;" x-text="infoMsg"></div>
 
                 <div x-show="mode==='login'" style="display:flex; gap:0.5rem; flex-wrap:wrap;">
                     <input type="text" x-model="form.email" autocomplete="username" placeholder="<?php esc_attr_e( 'E-Mail oder Benutzername', 'enroute_offers' ); ?>"

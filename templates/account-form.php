@@ -18,6 +18,7 @@ $f_inp = 'style="width:100%; padding:0.5rem 0.6rem; border:1px solid #ccc; font-
 $f_lbl = 'style="display:block; font-size:0.8rem; font-weight:600; margin-bottom:0.2rem; color:#374151;"';
 ?>
 <div class="enroute-account" style="max-width:560px;">
+<?php echo function_exists( 'enroute_verify_notice_html' ) ? enroute_verify_notice_html() : ''; ?>
 
 <?php if ( is_user_logged_in() ) :
     $u = wp_get_current_user(); ?>
@@ -43,6 +44,8 @@ $f_lbl = 'style="display:block; font-size:0.8rem; font-weight:600; margin-bottom
         </div>
 
         <div x-show="errorMsg" style="display:none; margin-bottom:0.75rem; padding:0.6rem 0.75rem; background:#fef2f2; color:#991b1b; font-size:0.85rem;" x-text="errorMsg"></div>
+                                <button type="button" x-show="unverified" @click="resend()" style="display:none; margin:-0.25rem 0 0.5rem; padding:0; background:none; border:none; font-size:0.8rem; text-decoration:underline; cursor:pointer; color:#991b1b;"><?php esc_html_e( 'Bestätigungslink erneut senden', 'enroute_offers' ); ?></button>
+                                <div x-show="infoMsg && !loggedIn" style="display:none; margin-bottom:0.5rem; padding:0.5rem; background:#ecfdf5; color:#065f46; font-size:0.8rem;" x-text="infoMsg"></div>
 
         <!-- Login -->
         <div x-show="mode==='login'" @keydown.enter="submit()">

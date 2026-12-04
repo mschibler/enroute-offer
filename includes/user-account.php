@@ -62,6 +62,9 @@ function enroute_handle_login(): void {
     ], false );
 
     if ( is_wp_error( $result ) ) {
+        if ( $result->get_error_code() === 'enroute_unverified' ) {
+            wp_send_json_error( [ 'message' => $result->get_error_message(), 'unverified' => true ] );
+        }
         wp_send_json_error( [ 'message' => __( 'Falsches Passwort.', 'enroute_offers' ) ] );
     }
 
@@ -151,15 +154,17 @@ function enroute_handle_register(): void {
     update_user_meta( $user_id, 'enroute_first_name', $first_name );
     update_user_meta( $user_id, 'enroute_last_name',  $last_name );
 
-    // Auto-login
+    // E-mail still to be confirmed (link in the mail); until then only this browser
+    // session (no "remember me") and one booking – see includes/email-verification.php
+    update_user_meta( $user_id, 'enroute_email_verified', '0' );
     wp_set_current_user( $user_id );
-    wp_set_auth_cookie( $user_id, true );
+    wp_set_auth_cookie( $user_id, false );
 
-    // Send notification email
-    wp_new_user_notification( $user_id, null, 'user' );
+    // Own mail with confirmation link (instead of the WordPress "set your password" mail)
+    enroute_verify_send_mail( $user_id );
 
     wp_send_json_success( [
-        'message' => __( 'Konto erstellt und angemeldet!', 'enroute_offers' ),
+        'message' => __( 'Konto erstellt. Bitte bestätigen Sie Ihre E-Mail-Adresse über den Link, den wir Ihnen gesendet haben.', 'enroute_offers' ),
         'profile' => enroute_get_user_profile( $user_id ),
     ] );
 }
@@ -250,6 +255,7 @@ add_action( 'wp_enqueue_scripts', function() {
             'errorAddress'        => __( 'Bitte geben Sie die Adresse ein (Strasse, PLZ und Ort).', 'enroute_offers' ),
             'errorPersons'        => __( 'Bitte geben Sie die Anzahl Personen an.', 'enroute_offers' ),
             'errorShort'          => __( 'Fehler.', 'enroute_offers' ),
+            'resendVerification'  => __( 'Bestätigungslink erneut senden', 'enroute_offers' ),
             'errorRegisterFields' => __( 'Bitte Vorname, Nachname, E-Mail und Passwort ausfüllen.', 'enroute_offers' ),
             'errorPasswordLength' => __( 'Passwort muss mindestens 8 Zeichen lang sein.', 'enroute_offers' ),
             'errorPasswordMatch'  => __( 'Passwörter stimmen nicht überein.', 'enroute_offers' ),

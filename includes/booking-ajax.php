@@ -14,6 +14,11 @@ function enroute_handle_booking_submission() {
         wp_send_json_error( [ 'message' => __( 'Ungültige Anfrage.', 'enroute_offers' ) ], 403 );
     }
 
+    // Unconfirmed new account: only the first booking request
+    if ( function_exists( 'enroute_verify_booking_block' ) && ( $block = enroute_verify_booking_block( 'enroute_booking', '_booking_user_id' ) ) ) {
+        wp_send_json_error( [ 'message' => $block ] );
+    }
+
     // ── Sanitise input ──────────────────────────────────────────────────────────
     $offer_id    = absint( $_POST['offer_id']    ?? 0 );
     $salutation  = sanitize_text_field( $_POST['salutation']  ?? '' );
@@ -221,5 +226,5 @@ function enroute_handle_booking_submission() {
         wp_mail( $admin_email, $adm_subject, $adm_body, $headers );
     }
 
-    wp_send_json_success( [ 'message' => __( 'Ihre Buchungsanfrage wurde erfolgreich übermittelt. Sie erhalten in Kürze eine Bestätigungs-E-Mail.', 'enroute_offers' ) ] );
+    wp_send_json_success( [ 'message' => __( 'Ihre Buchungsanfrage wurde erfolgreich übermittelt. Sie erhalten in Kürze eine Bestätigungs-E-Mail.', 'enroute_offers' ) . ( function_exists( 'enroute_verify_success_note' ) ? enroute_verify_success_note() : '' ) ] );
 }

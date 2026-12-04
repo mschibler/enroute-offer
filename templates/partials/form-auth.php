@@ -24,6 +24,8 @@ if ( ! defined( 'ABSPATH' ) ) exit;
                                 </button>
                             </div>
 
+                            <div x-show="loggedIn && infoMsg" style="display:none; margin-top:0.5rem; padding:0.5rem; background:#ecfdf5; color:#065f46; font-size:0.8rem;" x-text="infoMsg"></div>
+
                             <!-- Not logged in -->
                             <div x-show="!loggedIn">
                                 <!-- Tab switcher -->
@@ -39,6 +41,8 @@ if ( ! defined( 'ABSPATH' ) ) exit;
                                 </div>
 
                                 <div x-show="errorMsg" style="display:none; margin-bottom:0.5rem; padding:0.5rem; background:#fef2f2; color:#991b1b; font-size:0.8rem;" x-text="errorMsg"></div>
+                                <button type="button" x-show="unverified" @click="resend()" style="display:none; margin:-0.25rem 0 0.5rem; padding:0; background:none; border:none; font-size:0.8rem; text-decoration:underline; cursor:pointer; color:#991b1b;"><?php esc_html_e( 'Bestätigungslink erneut senden', 'enroute_offers' ); ?></button>
+                                <div x-show="infoMsg && !loggedIn" style="display:none; margin-bottom:0.5rem; padding:0.5rem; background:#ecfdf5; color:#065f46; font-size:0.8rem;" x-text="infoMsg"></div>
 
                                 <!-- Login form -->
                                 <div x-show="mode==='login'">
