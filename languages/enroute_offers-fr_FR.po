@@ -1273,3 +1273,17 @@ msgstr ""
 "Veuillez encore confirmer votre adresse e-mail via le lien de l'e-mail que "
 "nous vous avons envoyé – ce n'est qu'ensuite que d'autres réservations et "
 "une nouvelle connexion seront possibles."
+
+msgid ""
+"Bitte klicken Sie auf den Button, um Ihre E-Mail-Adresse zu bestätigen."
+msgstr "Veuillez cliquer sur le bouton pour confirmer votre adresse e-mail."
+
+msgid "E-Mail-Adresse bestätigen"
+msgstr "Confirmer l'adresse e-mail"
+
+msgid ""
+"Vielen Dank für Ihre Registrierung. Bitte öffnen Sie diesen Link und klicken"
+" Sie auf «E-Mail-Adresse bestätigen»:"
+msgstr ""
+"Merci pour votre inscription. Veuillez ouvrir ce lien et cliquer sur « "
+"Confirmer l'adresse e-mail » :"

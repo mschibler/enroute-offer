@@ -50,7 +50,7 @@ function enroute_verify_send_mail( int $user_id, string $lang = '' ): bool {
 
     $subject = $tr( 'Bitte bestätigen Sie Ihre E-Mail-Adresse' ) . ' – ' . wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES );
     $body    = sprintf( $tr( 'Guten Tag %s' ), $name ?: $user->user_email ) . "\n\n"
-             . $tr( 'Vielen Dank für Ihre Registrierung. Bitte bestätigen Sie Ihre E-Mail-Adresse mit diesem Link:' ) . "\n"
+             . $tr( 'Vielen Dank für Ihre Registrierung. Bitte öffnen Sie diesen Link und klicken Sie auf «E-Mail-Adresse bestätigen»:' ) . "\n"
              . $link . "\n\n"
              . sprintf( $tr( 'Der Link ist %d Tage gültig. Danach können Sie sich mit Ihrer E-Mail-Adresse und Ihrem Passwort anmelden.' ), ENROUTE_VERIFY_DAYS ) . "\n\n"
              . $tr( 'Falls Sie sich nicht registriert haben, können Sie diese E-Mail ignorieren.' );
@@ -61,16 +61,20 @@ function enroute_verify_send_mail( int $user_id, string $lang = '' ): bool {
 function enroute_verify_strings_for_translation(): void {
     __( 'Bitte bestätigen Sie Ihre E-Mail-Adresse', 'enroute_offers' );
     __( 'Guten Tag %s', 'enroute_offers' );
-    __( 'Vielen Dank für Ihre Registrierung. Bitte bestätigen Sie Ihre E-Mail-Adresse mit diesem Link:', 'enroute_offers' );
+    __( 'Vielen Dank für Ihre Registrierung. Bitte öffnen Sie diesen Link und klicken Sie auf «E-Mail-Adresse bestätigen»:', 'enroute_offers' );
     __( 'Der Link ist %d Tage gültig. Danach können Sie sich mit Ihrer E-Mail-Adresse und Ihrem Passwort anmelden.', 'enroute_offers' );
     __( 'Falls Sie sich nicht registriert haben, können Sie diese E-Mail ignorieren.', 'enroute_offers' );
 }
 
 // ── Confirmation link ────────────────────────────────────────────────────────
+// Opening the link (GET) changes nothing: it shows a button "E-Mail-Adresse bestätigen".
+// Only the click (POST) confirms. Otherwise mail scanners (e.g. Microsoft 365
+// "Safe Links"), which open every link in a mail in advance, would confirm the
+// address without the person ever seeing the mail.
 add_action( 'template_redirect', function() {
-    if ( empty( $_GET['enroute_verify'] ) || empty( $_GET['uid'] ) ) return;
-    $user_id = absint( $_GET['uid'] );
-    $token   = sanitize_text_field( wp_unslash( $_GET['enroute_verify'] ) );
+    if ( empty( $_POST['enroute_verify'] ) || empty( $_POST['uid'] ) ) return;
+    $user_id = absint( $_POST['uid'] );
+    $token   = sanitize_text_field( wp_unslash( $_POST['enroute_verify'] ) );
     $hash    = (string) get_user_meta( $user_id, 'enroute_verify_hash', true );
     $expires = (int) get_user_meta( $user_id, 'enroute_verify_expires', true );
 
@@ -86,13 +90,31 @@ add_action( 'template_redirect', function() {
     }
 
     // Same page without the token, with the result for the message
-    $target = remove_query_arg( [ 'enroute_verify', 'uid' ], ( is_ssl() ? 'https://' : 'http://' ) . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'] );
+    $target = remove_query_arg( [ 'enroute_verify', 'uid', 'enroute_verified' ], ( is_ssl() ? 'https://' : 'http://' ) . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'] );
     wp_safe_redirect( add_query_arg( 'enroute_verified', $status, $target ) );
     exit;
 } );
 
-/** Message on the profile / login page after clicking the link. */
+// Link opened on a page without the profile / account form: plain confirmation page
+add_action( 'template_redirect', function() {
+    if ( empty( $_GET['enroute_verify'] ) || empty( $_GET['uid'] ) || ! empty( $_POST ) ) return;
+    $post = get_queried_object();
+    $content = ( $post instanceof WP_Post ) ? $post->post_content : '';
+    if ( has_shortcode( $content, 'enroute_user_profile' ) || has_shortcode( $content, 'enroute_account' ) ) return;
+    wp_die( enroute_verify_notice_html(), esc_html__( 'Bitte bestätigen Sie Ihre E-Mail-Adresse', 'enroute_offers' ), [ 'response' => 200 ] );
+}, 20 );
+
+/** Message on the profile / login page: confirm button (link opened) or the result. */
 function enroute_verify_notice_html(): string {
+    // Link from the mail opened → button that confirms (POST)
+    if ( ! empty( $_GET['enroute_verify'] ) && ! empty( $_GET['uid'] ) ) {
+        return '<form method="post" style="margin-bottom:1rem; padding:0.75rem 1rem; background:#fffbeb; border:1px solid #fcd34d; color:#92400e; font-size:0.9rem;">'
+            . '<p style="margin:0 0 0.6rem;">' . esc_html__( 'Bitte klicken Sie auf den Button, um Ihre E-Mail-Adresse zu bestätigen.', 'enroute_offers' ) . '</p>'
+            . '<input type="hidden" name="enroute_verify" value="' . esc_attr( sanitize_text_field( wp_unslash( $_GET['enroute_verify'] ) ) ) . '">'
+            . '<input type="hidden" name="uid" value="' . (int) $_GET['uid'] . '">'
+            . '<button type="submit" style="padding:0.5rem 1.25rem; background:#111; color:#fff; border:none; font-size:0.9rem; cursor:pointer;">' . esc_html__( 'E-Mail-Adresse bestätigen', 'enroute_offers' ) . '</button>'
+            . '</form>';
+    }
     $status = sanitize_key( $_GET['enroute_verified'] ?? '' );
     if ( ! $status ) return '';
     $ok   = in_array( $status, [ 'ok', 'done' ], true );
